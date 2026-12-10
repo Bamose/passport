@@ -125,23 +125,25 @@ cd apps/mobile && npx eas-cli build --platform android --profile preview
 The preview profile uses `https://photo-check-api.mela-create.com`; the API key
 comes from the EAS `preview` environment variable `EXPO_PUBLIC_API_KEY`.
 
-### Deploy the API (Northflank + Cloudflare)
+### Deploy the API (Render + Cloudflare)
 
-The Node API runs as a Docker service on Northflank (free Sandbox plan,
-0.2 vCPU / 512 MB; the API uses about 270 MB). Northflank builds
-`apps/api/Dockerfile` from this repo with the repo root as build context.
-`apps/api-worker` is a free Cloudflare Worker that owns
-`photo-check-api.mela-create.com` and forwards every request to the Northflank
-URL in its `ORIGIN_URL` var.
+The Node API runs as a Docker web service on Render (free plan, 0.1 CPU /
+512 MB; the API uses about 270 MB). Render builds `apps/api/Dockerfile` from
+this repo with the repo root as build context and redeploys on every push to
+`main`. `apps/api-worker` is a free Cloudflare Worker that owns
+`photo-check-api.mela-create.com`, forwards every request to the Render URL in
+its `ORIGIN_URL` var, and pings `/api/health` every 10 minutes so the free
+instance does not sleep.
 
 ```bash
 pnpm deploy:proxy
 ```
 
-Northflank runtime variables: `DATABASE_URL` and `API_KEY` (secrets),
-`PUBLIC_URL=https://photo-check-api.mela-create.com`. Port 8080, HTTP, public.
-Every `/api/*` request except docs and health needs the `x-api-key` header
-when `API_KEY` is set. The service runs with `NODE_ENV=staging`.
+Render environment: `DATABASE_URL` and `API_KEY` (secrets),
+`PUBLIC_URL=https://photo-check-api.mela-create.com`. Health check path
+`/api/health`. Every `/api/*` request except docs and health needs the
+`x-api-key` header when `API_KEY` is set. The service runs with
+`NODE_ENV=staging`.
 
 ## What is real and what is a stub
 

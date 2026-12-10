@@ -6,4 +6,7 @@ export default {
     url.host = origin.host;
     return fetch(new Request(url, request));
   },
+  async scheduled(_controller, env) {
+    await fetch(new URL('/api/health', env.ORIGIN_URL));
+  },
 } satisfies ExportedHandler<Env>;

@@ -17,10 +17,12 @@
     "db:seed": "pnpm --filter @photo-check/api db:seed",
     "test:e2e": "pnpm --filter @photo-check/api test:e2e",
     "gen:api": "pnpm --filter @photo-check/web gen:api",
-    "deploy:proxy": "pnpm --filter @photo-check/api-worker run deploy"
+    "deploy:proxy": "pnpm --filter @photo-check/api-worker run deploy",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.0",
+    "lefthook": "^1.13.6",
     "openapi-typescript": "^7.13.0"
   }
 }

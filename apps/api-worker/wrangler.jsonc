@@ -8,7 +8,8 @@
   "routes": [
     { "pattern": "photo-check-api.mela-create.com", "custom_domain": true }
   ],
-  "vars": { "ORIGIN_URL": "https://photo-check-api.run.app" },
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": { "ORIGIN_URL": "https://photo-check-api.onrender.com" },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PhotoCheckApi"] },
     { "tag": "v2", "deleted_classes": ["PhotoCheckApi"] }

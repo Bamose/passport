@@ -326,20 +326,24 @@ settings captions, cancel confirm): all draft.
   native, and inference needs about 270 MB RSS (87 MB idle, measured).
 - Cloudflare Containers need the Workers Paid plan (401 on `containers/me`
   otherwise). `@cloudflare/containers` is deprecated; the replacement is the
-  Durable Object Container API. Not used: we host on Northflank instead.
+  Durable Object Container API. Not used: we host on Render instead.
 - Hugging Face Docker Spaces need PRO (402) since 2026, even on cpu-basic.
 - Google Cloud Run needs an open billing account; ours were closed.
-- Northflank free Sandbox (2 services, nf-compute-20: 0.2 vCPU / 512 MB)
-  builds `apps/api/Dockerfile` from GitHub with the repo root as context.
-- `apps/api-worker` is only a proxy: `ORIGIN_URL` points at the Northflank
-  URL. Its old `PhotoCheckApi` Durable Object class is deleted by migration
+- Northflank's free Sandbox asks for a card; we did not use it.
+- Render free web service (0.1 CPU / 512 MB, Virginia) builds
+  `apps/api/Dockerfile` from the public repo URL with the repo root as
+  context. It sleeps after 15 min idle (about 50 s cold start), so the proxy
+  cron pings `/api/health` every 10 minutes. `FACE_THREADS=1` plus model
+  warm-up keeps a check at about 2 s compute on that CPU.
+- `apps/api-worker` is only a proxy: `ORIGIN_URL` points at
+  `https://photo-check-api.onrender.com`. Its old `PhotoCheckApi` Durable Object class is deleted by migration
   `v2`; keep both migration tags.
 - `pnpm deploy` is a pnpm builtin: use `pnpm run deploy` or `pnpm deploy:proxy`.
 - `tsup` bundles every JS dependency and leaves only `onnxruntime-node`,
   `sharp` and `@cornerstonejs/codec-openjpeg` external; the Dockerfile
   installs exactly those three and downloads the models at build time.
 - The API key lives in `apps/api-worker/.dev.vars` (gitignored), in the
-  Northflank secrets and in the EAS `preview` environment as a sensitive
+  Render environment and in the EAS `preview` environment as a sensitive
   `EXPO_PUBLIC_API_KEY`. It is built into the APK, so it is a speed bump,
   not real auth.
 - Expo Kotlin `Function { }` blocks must return a value: `return@Function`

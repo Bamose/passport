@@ -151,9 +151,10 @@ pnpm db:apply       # run docs/sql/*.sql in order (idempotent)
 pnpm db:introspect  # regenerate apps/api/src/db/schema.ts + relations.ts
 pnpm db:seed        # demo users, policy, trust store, mock model versions
 pnpm gen:api        # OpenAPI types for web (API running, or OPENAPI_IN_PROCESS=1)
-pnpm deploy:proxy   # deploy apps/api-worker (Cloudflare proxy for the hosted API)
+pnpm deploy:proxy   # deploy apps/api-worker (proxy + keep-awake)
 pnpm exec biome check --write <paths>   # after every change, touched files
 pnpm lint           # full Biome check
+pnpm format         # Biome fix + format; lefthook runs it on staged files
 pnpm check-types    # all packages
 pnpm test           # node:test via tsx in every package
 pnpm test:e2e       # API e2e against DATABASE_URL (cleans up its rows)
