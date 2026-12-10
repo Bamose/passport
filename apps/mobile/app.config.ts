@@ -4,6 +4,7 @@ const APP_NAME = 'Photo Check';
 const SLUG = 'photo-check';
 const PACKAGE_NAME = 'et.photocheck.officer';
 const SCHEME = 'photocheck';
+const EAS_PROJECT_ID = 'aa7cfdb8-cc8c-4343-8552-79da67af869b';
 
 type Variant = 'development' | 'staging' | 'production';
 
@@ -42,9 +43,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     name: dynamic.name,
     slug: SLUG,
     version: '0.1.0',
+    owner: 'baamose',
     scheme: dynamic.scheme,
     orientation: 'portrait',
     userInterfaceStyle: 'automatic',
+    icon: './assets/icon.png',
     newArchEnabled: true,
     ios: {
       ...config.ios,
@@ -59,6 +62,10 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     android: {
       ...config.android,
       package: dynamic.id,
+      adaptiveIcon: {
+        foregroundImage: './assets/adaptive-icon.png',
+        backgroundColor: '#047857',
+      },
       permissions: ['android.permission.CAMERA', 'android.permission.NFC'],
     },
     plugins: [
@@ -86,6 +93,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.extra,
       apiUrl,
       appVariant: variant,
+      eas: { projectId: EAS_PROJECT_ID },
     },
   };
 };

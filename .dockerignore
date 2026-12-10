@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/.dev.vars*
+**/.expo
+**/.wrangler
+**/.output
+**/.tanstack
+.git
+apps/api/models
+apps/mobile/android
+apps/mobile/ios
+apps/mobile/assets
+docs
+reports
+research_notes

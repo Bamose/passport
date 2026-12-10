@@ -17,6 +17,8 @@
       "!**/src/data/openapi.json",
       "!**/src/data/openapi.d.ts",
       "!**/postcss.config.mjs",
+      "!**/worker-configuration.d.ts",
+      "!**/.wrangler",
       "!reports",
       "!research_notes"
     ]

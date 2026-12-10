@@ -10,6 +10,7 @@ const devHost = Constants.expoConfig?.hostUri?.split(':')[0];
 
 export const env = {
   apiUrl: extra.apiUrl ?? `http://${devHost ?? '10.0.2.2'}:5688`,
+  apiKey: process.env.EXPO_PUBLIC_API_KEY ?? '',
   appVariant,
   demoAllowed: appVariant !== 'production',
   mockHardware:

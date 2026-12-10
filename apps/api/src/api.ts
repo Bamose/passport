@@ -1,5 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi';
 import { logger } from 'hono/logger';
+import { API_KEY_HEADER } from '@/lib/api-key';
+import { apiKeyMiddleware } from '@/middlewares/api-key-middleware';
 import { corsMiddleware } from '@/middlewares/cors-middleware';
 import routes from '@/routes';
 import type { AppContext } from '@/types/context';
@@ -20,6 +22,12 @@ export function createApp() {
 
   app.use('*', logger());
   app.use('/api/*', corsMiddleware);
+  app.use('/api/*', apiKeyMiddleware);
+  app.openAPIRegistry.registerComponent('securitySchemes', 'apiKey', {
+    type: 'apiKey',
+    in: 'header',
+    name: API_KEY_HEADER,
+  });
   app.doc('/api/openapi.json', openApiConfig);
   app.get('/api/docs', scalarHandler);
   app.route('/api', routes);

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>Photo Check</title>
+  <g transform="translate(512 512) scale(0.82) translate(-545 -538)">
+<g>
+  <rect x="322" y="250" width="380" height="524" rx="44" fill="#ffffff"/>
+  <path d="M402 360v-36a24 24 0 0 1 24-24h36M562 300h36a24 24 0 0 1 24 24v36M622 520v36a24 24 0 0 1-24 24h-36M462 580h-36a24 24 0 0 1-24-24v-36" fill="none" stroke="#047857" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="512" cy="412" r="56" fill="#065f46"/>
+  <path d="M424 556c8-56 46-86 88-86s80 30 88 86z" fill="#065f46"/>
+  <rect x="372" y="634" width="280" height="22" rx="11" fill="#a7f3d0"/>
+  <rect x="372" y="678" width="200" height="22" rx="11" fill="#a7f3d0"/>
+  <circle cx="676" cy="734" r="92" fill="#10b981" stroke="#ffffff" stroke-width="22"/>
+  <path d="M632 736l30 30 58-62" fill="none" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+  </g>
+</svg>

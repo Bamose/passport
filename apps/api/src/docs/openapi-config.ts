@@ -1,14 +1,22 @@
 import { env } from '@/lib/env';
 
+const localServer = {
+  url: `http://127.0.0.1:${env.port}`,
+  description: 'Local',
+};
+
 export const openApiConfig = {
   openapi: '3.0.0',
   info: {
     title: 'Photo Check API',
     version: '0.1.0',
     description:
-      'On-premise API for real-time passport photo verification: face scoring and the image-free audit log.',
+      'API for real-time passport photo verification: face scoring and the image-free audit log. When an API key is configured, send it in the x-api-key header.',
   },
-  servers: [{ url: `http://127.0.0.1:${env.port}`, description: 'Local' }],
+  servers: env.publicUrl
+    ? [{ url: env.publicUrl, description: 'Hosted' }, localServer]
+    : [localServer],
+  security: [{ apiKey: [] }],
   tags: [
     {
       name: 'Verify',

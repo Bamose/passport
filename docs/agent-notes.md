@@ -319,3 +319,28 @@ settings captions, cancel confirm): all draft.
 - `API_HOST=0.0.0.0` lets a phone on the same Wi-Fi reach the API.
 - `EXPO_PUBLIC_MOCK_HARDWARE=true` forces the mock chip reader and engine
   (works in Expo Go).
+
+## Hosting the API
+
+- A plain Worker cannot run the face engine: onnxruntime-node and sharp are
+  native, and inference needs about 270 MB RSS (87 MB idle, measured).
+- Cloudflare Containers need the Workers Paid plan (401 on `containers/me`
+  otherwise). `@cloudflare/containers` is deprecated; the replacement is the
+  Durable Object Container API. Not used: we host on Northflank instead.
+- Hugging Face Docker Spaces need PRO (402) since 2026, even on cpu-basic.
+- Google Cloud Run needs an open billing account; ours were closed.
+- Northflank free Sandbox (2 services, nf-compute-20: 0.2 vCPU / 512 MB)
+  builds `apps/api/Dockerfile` from GitHub with the repo root as context.
+- `apps/api-worker` is only a proxy: `ORIGIN_URL` points at the Northflank
+  URL. Its old `PhotoCheckApi` Durable Object class is deleted by migration
+  `v2`; keep both migration tags.
+- `pnpm deploy` is a pnpm builtin: use `pnpm run deploy` or `pnpm deploy:proxy`.
+- `tsup` bundles every JS dependency and leaves only `onnxruntime-node`,
+  `sharp` and `@cornerstonejs/codec-openjpeg` external; the Dockerfile
+  installs exactly those three and downloads the models at build time.
+- The API key lives in `apps/api-worker/.dev.vars` (gitignored), in the
+  Northflank secrets and in the EAS `preview` environment as a sensitive
+  `EXPO_PUBLIC_API_KEY`. It is built into the APK, so it is a speed bump,
+  not real auth.
+- Expo Kotlin `Function { }` blocks must return a value: `return@Function`
+  alone is `Unit` and fails `compileReleaseKotlin`; use `return@Function null`.

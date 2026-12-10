@@ -1,9 +1,15 @@
 import { existsSync } from 'node:fs';
 import * as ort from 'onnxruntime-node';
+import { env } from '@/lib/env';
 import { EngineUnavailableError } from './errors';
 import { MODELS, type ModelKey, modelPath } from './models';
 
 const sessions = new Map<ModelKey, Promise<ort.InferenceSession>>();
+
+const threadOptions = () =>
+  env.faceThreads > 0
+    ? { intraOpNumThreads: env.faceThreads, interOpNumThreads: 1 }
+    : {};
 
 export const modelsInstalled = () =>
   (Object.keys(MODELS) as ModelKey[]).every((key) =>
@@ -18,6 +24,7 @@ function load(key: ModelKey) {
   }
   const session = ort.InferenceSession.create(modelPath(key), {
     logSeverityLevel: 3,
+    ...threadOptions(),
   });
   session.catch(() => sessions.delete(key));
   sessions.set(key, session);
@@ -36,3 +43,10 @@ export async function runModel(
   }
   return session.run({ [inputName]: new ort.Tensor('float32', input, dims) });
 }
+
+export const warmModels = () =>
+  Promise.all(
+    (Object.keys(MODELS) as ModelKey[]).map(
+      (key) => sessions.get(key) ?? load(key),
+    ),
+  );

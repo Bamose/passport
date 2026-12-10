@@ -3,12 +3,17 @@
   "info": {
     "title": "Photo Check API",
     "version": "0.1.0",
-    "description": "On-premise API for real-time passport photo verification: face scoring and the image-free audit log."
+    "description": "API for real-time passport photo verification: face scoring and the image-free audit log. When an API key is configured, send it in the x-api-key header."
   },
   "servers": [
     {
       "url": "http://127.0.0.1:5688",
       "description": "Local"
+    }
+  ],
+  "security": [
+    {
+      "apiKey": []
     }
   ],
   "tags": [
@@ -30,6 +35,13 @@
     }
   ],
   "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
     "schemas": {},
     "parameters": {}
   },

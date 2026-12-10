@@ -38,8 +38,9 @@ class PassportReaderModule : Module() {
     }.runOnQueue(Queues.MAIN)
 
     Function("cancel") {
-      val activity = appContext.currentActivity ?: return@Function
+      val activity = appContext.currentActivity ?: return@Function null
       NfcAdapter.getDefaultAdapter(activity)?.disableReaderMode(activity)
+      null
     }
   }
 

@@ -2,7 +2,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from '@/api';
 import { env } from '@/lib/env';
 import { engineMode } from '@/lib/face-engine';
-import { modelsInstalled } from '@/lib/face-engine/sessions';
+import { modelsInstalled, warmModels } from '@/lib/face-engine/sessions';
 import { pingDatabase } from '@/routes/health/orm/ping-database';
 
 if (env.nodeEnv === 'production') {
@@ -20,5 +20,10 @@ serve(
     pingDatabase().then((database) => console.log(`Database ${database}`));
     const models = modelsInstalled() ? 'installed' : 'missing';
     console.log(`Face engine ${engineMode()} (models ${models})`);
+    if (engineMode() === 'onnx' && modelsInstalled()) {
+      warmModels()
+        .then(() => console.log('Face models loaded'))
+        .catch(() => console.log('Face models failed to load'));
+    }
   },
 );

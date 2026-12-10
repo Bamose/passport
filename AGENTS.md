@@ -119,7 +119,8 @@ scripts/                    # db-apply, db-introspect, post-db-introspect
 - `NODE_ENV=production` refuses to start until auth and an evaluated face
   engine exist. Demo endpoints return 403 in production.
 - Every new endpoint needs auth and permission checks once auth lands. Until
-  then, keep the API on localhost or a trusted LAN only.
+  then, the hosted API is guarded only by the shared `x-api-key` header
+  (`API_KEY`); keep it to demo data and SPECIMEN passports.
 
 ## Web (TanStack Start)
 
@@ -150,6 +151,7 @@ pnpm db:apply       # run docs/sql/*.sql in order (idempotent)
 pnpm db:introspect  # regenerate apps/api/src/db/schema.ts + relations.ts
 pnpm db:seed        # demo users, policy, trust store, mock model versions
 pnpm gen:api        # OpenAPI types for web (API running, or OPENAPI_IN_PROCESS=1)
+pnpm deploy:proxy   # deploy apps/api-worker (Cloudflare proxy for the hosted API)
 pnpm exec biome check --write <paths>   # after every change, touched files
 pnpm lint           # full Biome check
 pnpm check-types    # all packages

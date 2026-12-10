@@ -1,7 +1,12 @@
 import type { ImagePayload } from '@photo-check/contracts';
 import sharp from 'sharp';
+import { env } from '@/lib/env';
 import { UnreadableImageError } from './errors';
 import { decodeJp2 } from './jp2';
+
+if (env.faceThreads > 0) {
+  sharp.concurrency(env.faceThreads);
+}
 
 export type RgbImage = { data: Uint8Array; width: number; height: number };
 

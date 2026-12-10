@@ -4,4 +4,7 @@ export const env = {
   databaseUrl: process.env.DATABASE_URL ?? '',
   webOrigin: process.env.WEB_ORIGIN ?? 'http://127.0.0.1:5699',
   nodeEnv: process.env.NODE_ENV ?? 'development',
+  apiKey: process.env.API_KEY ?? '',
+  publicUrl: process.env.PUBLIC_URL ?? '',
+  faceThreads: Number(process.env.FACE_THREADS ?? 0),
 };

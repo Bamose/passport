@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "photo-check-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-10",
+  "observability": { "enabled": true },
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "photo-check-api.mela-create.com", "custom_domain": true }
+  ],
+  "vars": { "ORIGIN_URL": "https://photo-check-api.run.app" },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["PhotoCheckApi"] },
+    { "tag": "v2", "deleted_classes": ["PhotoCheckApi"] }
+  ]
+}

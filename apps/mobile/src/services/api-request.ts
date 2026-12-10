@@ -1,6 +1,9 @@
 import { env } from '@/lib/env';
 
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 30000;
+
+const authHeaders = (): Record<string, string> =>
+  env.apiKey ? { 'x-api-key': env.apiKey } : {};
 
 export class ApiError extends Error {
   readonly status: number;
@@ -35,7 +38,7 @@ export async function postJson(path: string, body: unknown) {
   try {
     const response = await fetch(`${env.apiUrl}${path}`, {
       body: JSON.stringify(body),
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
       method: 'POST',
       signal: controller.signal,
     });

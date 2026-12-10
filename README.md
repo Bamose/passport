@@ -20,6 +20,7 @@ Research and strategy live in [`reports/`](reports/) and
 | `apps/mobile` | Officer app | Expo 54, expo-router, HeroUI Native, Uniwind (Tailwind v4), React Query |
 | `apps/mobile/modules/passport-reader` | NFC chip reader (Android) | Local Expo module in Kotlin with JMRTD |
 | `apps/api` | Face scoring + audit log API | Hono, `@hono/zod-openapi`, Scalar docs, Drizzle, PostgreSQL |
+| `apps/api-worker` | Cloudflare Worker: custom domain proxy to the hosted API | Wrangler |
 | `apps/web` | Supervisor console | TanStack Start, Vite, Tailwind v4, `@mesob/ui`, React Query |
 | `apps/landing` | Enterprise product landing page | React, Vite, Mesob UI |
 | `packages/contracts` | Shared schemas, verdict logic, bilingual reason codes | Zod v4 |
@@ -114,6 +115,33 @@ cd apps/mobile && npx eas-cli build --platform android --profile development
 Install the APK, run `pnpm dev:mobile`, and set `EXPO_PUBLIC_API_URL` in
 `apps/mobile/.env` to your laptop's LAN IP (e.g. `http://192.168.1.20:5688`),
 and start the API with `API_HOST=0.0.0.0`.
+
+For a standalone APK that talks to the hosted API:
+
+```bash
+cd apps/mobile && npx eas-cli build --platform android --profile preview
+```
+
+The preview profile uses `https://photo-check-api.mela-create.com`; the API key
+comes from the EAS `preview` environment variable `EXPO_PUBLIC_API_KEY`.
+
+### Deploy the API (Northflank + Cloudflare)
+
+The Node API runs as a Docker service on Northflank (free Sandbox plan,
+0.2 vCPU / 512 MB; the API uses about 270 MB). Northflank builds
+`apps/api/Dockerfile` from this repo with the repo root as build context.
+`apps/api-worker` is a free Cloudflare Worker that owns
+`photo-check-api.mela-create.com` and forwards every request to the Northflank
+URL in its `ORIGIN_URL` var.
+
+```bash
+pnpm deploy:proxy
+```
+
+Northflank runtime variables: `DATABASE_URL` and `API_KEY` (secrets),
+`PUBLIC_URL=https://photo-check-api.mela-create.com`. Port 8080, HTTP, public.
+Every `/api/*` request except docs and health needs the `x-api-key` header
+when `API_KEY` is set. The service runs with `NODE_ENV=staging`.
 
 ## What is real and what is a stub
 
