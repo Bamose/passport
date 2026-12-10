@@ -1,0 +1,25 @@
+{
+  "name": "photo-check",
+  "private": true,
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "dev:mobile": "pnpm --filter @photo-check/mobile dev",
+    "dev:landing": "pnpm --filter @photo-check/landing dev",
+    "check-types": "pnpm -r --filter=./apps/* --filter=./packages/* check-types",
+    "test": "pnpm -r --filter=./apps/* --filter=./packages/* test",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "dev:api": "pnpm --filter @photo-check/api dev",
+    "dev:web": "pnpm --filter @photo-check/web dev",
+    "db:up": "docker compose -f infra/compose.yaml up -d",
+    "db:apply": "pnpm --filter @photo-check/api db:apply",
+    "db:introspect": "pnpm --filter @photo-check/api db:introspect",
+    "db:seed": "pnpm --filter @photo-check/api db:seed",
+    "test:e2e": "pnpm --filter @photo-check/api test:e2e",
+    "gen:api": "pnpm --filter @photo-check/web gen:api"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.0",
+    "openapi-typescript": "^7.13.0"
+  }
+}

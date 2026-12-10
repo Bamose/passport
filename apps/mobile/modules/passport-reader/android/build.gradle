@@ -1,0 +1,26 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.passportreader'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.passportreader"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+  packagingOptions {
+    resources {
+      excludes += ['META-INF/versions/9/OSGI-INF/MANIFEST.MF']
+    }
+  }
+}
+
+dependencies {
+  implementation 'org.jmrtd:jmrtd:0.7.18'
+  implementation 'net.sf.scuba:scuba-sc-android:0.0.18'
+  implementation 'com.madgag.spongycastle:prov:1.58.0.0'
+}

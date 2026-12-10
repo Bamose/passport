@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "uniwind";
+@import "heroui-native/styles";
+
+@source "./node_modules/heroui-native/lib";
+
+@layer theme {
+  :root {
+    @variant light {
+      --background: #f8faf9;
+      --foreground: #0f1f1a;
+      --surface: #ffffff;
+      --surface-foreground: #0f1f1a;
+      --surface-secondary: #f1f5f3;
+      --surface-secondary-foreground: #0f1f1a;
+      --surface-tertiary: #e7eeea;
+      --surface-tertiary-foreground: #0f1f1a;
+      --overlay: #ffffff;
+      --overlay-foreground: #0f1f1a;
+      --muted: #56645e;
+      --default: #edf2ef;
+      --default-foreground: #0f1f1a;
+      --accent: #047857;
+      --accent-foreground: #ffffff;
+      --field-background: #ffffff;
+      --field-foreground: #0f1f1a;
+      --field-placeholder: #86938d;
+      --field-border: #d3dcd7;
+      --success: #047857;
+      --success-foreground: #ffffff;
+      --warning: #b45309;
+      --warning-foreground: #ffffff;
+      --danger: #b91c1c;
+      --danger-foreground: #ffffff;
+      --segment: #ffffff;
+      --segment-foreground: #0f1f1a;
+      --border: #dbe3df;
+      --separator: #e3e9e6;
+      --focus: var(--accent);
+      --link: #047857;
+      --surface-shadow: none;
+      --overlay-shadow: none;
+      --field-shadow: none;
+    }
+
+    @variant dark {
+      --background: #08130f;
+      --foreground: #e6f2ec;
+      --surface: #0f1c17;
+      --surface-foreground: #e6f2ec;
+      --surface-secondary: #13231d;
+      --surface-secondary-foreground: #e6f2ec;
+      --surface-tertiary: #1b2d26;
+      --surface-tertiary-foreground: #e6f2ec;
+      --overlay: #0f1c17;
+      --overlay-foreground: #e6f2ec;
+      --muted: #93a69d;
+      --default: #162720;
+      --default-foreground: #e6f2ec;
+      --accent: #6ee7b7;
+      --accent-foreground: #04261b;
+      --field-background: #0f1c17;
+      --field-foreground: #e6f2ec;
+      --field-placeholder: #66786f;
+      --field-border: #253a31;
+      --success: #6ee7b7;
+      --success-foreground: #04261b;
+      --warning: #fbbf24;
+      --warning-foreground: #0e1012;
+      --danger: #f87171;
+      --danger-foreground: #0e1012;
+      --segment: #162720;
+      --segment-foreground: #e6f2ec;
+      --border: #20332b;
+      --separator: #1a2b24;
+      --focus: var(--accent);
+      --link: #6ee7b7;
+      --surface-shadow: none;
+      --overlay-shadow: none;
+      --field-shadow: none;
+    }
+  }
+}
+
+@layer components {
+  .toast__root {
+    border-width: 1px;
+    border-color: var(--color-border);
+  }
+}

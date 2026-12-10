@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: photo_check
+      POSTGRES_PASSWORD: photo_check
+      POSTGRES_DB: photo_check
+    ports:
+      - "127.0.0.1:54331:5432"
+    volumes:
+      - photo-check-pg:/var/lib/postgresql/data
+
+volumes:
+  photo-check-pg:

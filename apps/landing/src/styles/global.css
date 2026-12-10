@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@mesob/ui/styles.css";
+@import "./theme.css";
+@import "./base.css";
