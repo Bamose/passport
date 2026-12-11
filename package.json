@@ -18,7 +18,9 @@
     "test:e2e": "pnpm --filter @photo-check/api test:e2e",
     "gen:api": "pnpm --filter @photo-check/web gen:api",
     "deploy:proxy": "pnpm --filter @photo-check/api-worker run deploy",
-    "prepare": "lefthook install"
+    "prepare": "lefthook install",
+    "deploy:console": "pnpm --filter @photo-check/web run deploy",
+    "deploy:landing": "pnpm --filter @photo-check/landing run deploy"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.0",

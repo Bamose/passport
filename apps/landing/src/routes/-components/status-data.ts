@@ -9,31 +9,31 @@ export const STATUS_COLUMNS: {
     title: 'Working today',
     tone: 'clear',
     items: [
-      'MRZ parsing with ICAO check digits',
+      'MRZ scan with on-device OCR and ICAO check digits, typed entry as fallback',
+      'Chip reading over NFC (PACE or BAC) on Android, with passive authentication',
+      'Face match and liveness on open engines running on our own server',
       'Advisory rules and plain-language reasons, shared and tested',
       'Officer decision with a required override reason',
       'Image-free, hash-chained audit log with device sync',
-      'Supervisor console and aggregate CSV export',
-      'English and Amharic interface (Amharic is a draft)',
+      'Supervisor console: checks, devices, users, approvals, CSV export',
     ],
   },
   {
-    title: 'Written, not yet validated',
+    title: 'Running, not yet evaluated',
     tone: 'review',
     items: [
-      'Chip reading over NFC (PACE or BAC) on Android',
-      'Passive authentication of the chip signature',
-      'Anti-clone chip response: detected, not yet verified',
-    ],
-  },
-  {
-    title: 'Simulated',
-    tone: 'review',
-    items: [
-      'Face matching, liveness and morph scores',
-      'Issuer trust store: empty in the demo',
-      'Specimen reference lookup: synthetic',
+      'Face engine accuracy on genuine and altered specimens',
       'Thresholds: placeholders until calibrated',
+      'Anti-clone chip response: detected, not yet verified',
+      'Amharic interface text: draft, awaiting native review',
+    ],
+  },
+  {
+    title: 'Not checked yet',
+    tone: 'none',
+    items: [
+      'Morph detection: no approved model, reported as not checked',
+      'Issuer trust store: empty, so a signature cannot be anchored to a country',
     ],
   },
   {
@@ -42,10 +42,9 @@ export const STATUS_COLUMNS: {
     items: [
       'Genuine and altered specimens from TOPPAN',
       "Ethiopia's issuer certificates for the trust store",
-      'Evaluated on-premise engines and calibrated thresholds',
-      'Authentication, device management and approved security controls',
-      'A test protocol agreed and frozen before testing',
-      'Native-speaker review of all Amharic text',
+      'Evaluated engines and calibrated, frozen thresholds',
+      'Officer sign-in, device management and approved security controls',
+      'A test protocol agreed before testing',
     ],
   },
 ];
@@ -53,8 +52,8 @@ export const STATUS_COLUMNS: {
 export const STAGES = [
   {
     label: 'A',
-    title: 'Demonstration prototype',
-    text: 'Walk through every scenario with clearly labelled simulations. This is where Photo Check is today.',
+    title: 'Working prototype',
+    text: 'Real chip reads and open face engines on specimen passports, with placeholder thresholds. This is where PassGuard is today.',
     current: true,
   },
   {

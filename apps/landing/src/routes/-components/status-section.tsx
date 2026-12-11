@@ -6,20 +6,16 @@ import { STAGES, STATUS_COLUMNS } from './status-data';
 export function StatusSection() {
   return (
     <Section
-      handoff={{
-        text: 'Getting from stage A to stage C is joint work, and it starts with real specimens.',
-        href: '#next',
-        label: 'Next step',
-      }}
       id="status"
       index="07"
       kicker="Honest status"
       lead="A working prototype is not evidence of accuracy. Every capability below is listed in the state it is actually in, and the pilot is where each claim gets measured."
       title="What is real today, and what a pilot needs."
+      tone="muted"
     >
-      <ul className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
+      <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2 xl:grid-cols-4">
         {STATUS_COLUMNS.map((column) => (
-          <li className="border-border border-t pt-6" key={column.title}>
+          <li className="border-border border-t-2 pt-5" key={column.title}>
             <h3 className="text-base">
               <Signal label={column.title} tone={column.tone} />
             </h3>
@@ -37,7 +33,7 @@ export function StatusSection() {
           </li>
         ))}
       </ul>
-      <h3 className="mt-24 font-semibold text-xl">The path to a pilot</h3>
+      <h3 className="mt-20 font-semibold text-xl">The path to a pilot</h3>
       <ol className="mt-8 grid gap-x-10 gap-y-10 md:grid-cols-3">
         {STAGES.map((stage) => (
           <li

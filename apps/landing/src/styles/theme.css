@@ -1,5 +1,5 @@
 :root {
-  --background: oklch(0.983 0.002 165.1);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.2 0.012 165);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.012 165);
@@ -7,7 +7,7 @@
   --primary-foreground: oklch(0.985 0.005 165);
   --secondary: oklch(0.955 0.005 165);
   --secondary-foreground: oklch(0.24 0.014 165);
-  --muted: oklch(0.96 0.005 165);
+  --muted: oklch(0.972 0.006 165);
   --muted-foreground: oklch(0.47 0.012 165);
   --accent: oklch(0.965 0.022 166);
   --accent-foreground: oklch(0.378 0.073 168.9);

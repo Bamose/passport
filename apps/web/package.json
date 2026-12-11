@@ -9,7 +9,9 @@
     "start": "vite preview --host 127.0.0.1 --port 5699 --strictPort",
     "check-types": "tsc --noEmit",
     "test": "tsx --test 'src/**/*.test.ts'",
-    "gen:api": "node ../../scripts/generate-api.mjs web"
+    "gen:api": "node ../../scripts/generate-api.mjs web",
+    "build:cloudflare": "VITE_API_URL=https://api.passguard.mela-create.com VITE_API_KEY= vite build",
+    "deploy": "pnpm run build:cloudflare && wrangler deploy"
   },
   "dependencies": {
     "@mesob/ui": "^0.7.4",
@@ -26,6 +28,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.1",
     "@tailwindcss/vite": "^4.2.2",
     "@types/node": "^22",
     "@types/react": "19.3.0",
@@ -34,6 +37,7 @@
     "tailwindcss": "^4.1.11",
     "tsx": "^4.23.15",
     "typescript": "~5.9.2",
-    "vite": "^8.0.8"
+    "vite": "^8.0.8",
+    "wrangler": "^4.172.1"
   }
 }

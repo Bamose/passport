@@ -12,7 +12,7 @@ type FlowPanelProps = {
 export function FlowPanel({ id, step, index, className = '' }: FlowPanelProps) {
   return (
     <div
-      className={`rounded-xl border border-border bg-card p-5 sm:p-6 ${className}`}
+      className={`rounded-lg border border-border bg-card p-5 sm:p-6 ${className}`}
       id={id}
     >
       <p className="font-mono text-muted-foreground text-xs">

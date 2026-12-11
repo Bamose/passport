@@ -12,7 +12,7 @@ const reasons = [
 
 export function DecisionCard() {
   return (
-    <figure className="rounded-xl border border-border bg-card">
+    <figure className="rounded-lg border border-border bg-card">
       <div className="flex items-center justify-between gap-3 border-border border-b px-5 py-3">
         <span className="font-medium text-sm">Officer decision</span>
         <SimulatedBadge label="Simulated example" />

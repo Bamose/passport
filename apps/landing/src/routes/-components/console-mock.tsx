@@ -19,7 +19,7 @@ const reasons = [
 
 export function ConsoleMock() {
   return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-card">
+    <figure className="overflow-hidden rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-border border-b px-5 py-3">
         <span className="inline-flex items-center gap-2 font-medium text-sm">
           <IconLayoutDashboard aria-hidden="true" size={16} />

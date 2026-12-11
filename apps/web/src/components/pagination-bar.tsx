@@ -1,18 +1,18 @@
 import { Button } from '@mesob/ui/components/button';
 
-type ChecksPaginationProps = {
+type PaginationBarProps = {
   page: number;
   hasPrevious: boolean;
   hasNext: boolean;
   onChange: (page: number) => void;
 };
 
-export function ChecksPagination({
+export function PaginationBar({
   page,
   hasPrevious,
   hasNext,
   onChange,
-}: ChecksPaginationProps) {
+}: PaginationBarProps) {
   return (
     <div className="flex items-center gap-4 text-sm">
       <Button

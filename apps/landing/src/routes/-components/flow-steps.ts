@@ -15,12 +15,12 @@ export type FlowStep = {
 export const FLOW_STEPS: FlowStep[] = [
   {
     title: 'Read the chip',
-    text: 'The officer enters the MRZ, the code at the foot of the data page, which unlocks the chip over NFC. Photo Check reads the chip photo and checks the issuer signature (passive authentication).',
+    text: 'The phone scans the MRZ, the code at the foot of the data page, which unlocks the chip over NFC. PassGuard reads the chip photo and checks the issuer signature (passive authentication).',
     catches:
       'Edited chip data. No chip or an unreadable chip is reported as no trusted reference.',
     status: {
       tone: 'review',
-      label: 'Written, device validation pending',
+      label: 'Reads on Android, issuer certificates not loaded yet',
     },
     nodes: ['chip'],
     edges: [],
@@ -32,7 +32,7 @@ export const FLOW_STEPS: FlowStep[] = [
       'Photo swap: a printed portrait that differs from the one the issuer signed.',
     status: {
       tone: 'review',
-      label: 'Matching engine in validation, scores simulated',
+      label: 'Open matching engine running, not yet evaluated',
     },
     nodes: ['print', 'chip'],
     edges: ['print-chip'],
@@ -44,7 +44,7 @@ export const FLOW_STEPS: FlowStep[] = [
       'Impostors, a photo or screen held up to the camera, and morphed chip photos (advisory only).',
     status: {
       tone: 'review',
-      label: 'Engines in validation, scores simulated',
+      label: 'Face and liveness running, morph not checked yet',
     },
     nodes: ['chip', 'live'],
     edges: ['chip-live'],

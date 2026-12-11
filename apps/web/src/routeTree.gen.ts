@@ -11,8 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShellRouteRouteImport } from './routes/_shell/route'
+import { Route as ShellAuditIndexRouteImport } from './routes/_shell/audit/index'
 import { Route as ShellChecksIndexRouteImport } from './routes/_shell/checks/index'
 import { Route as ShellDashboardIndexRouteImport } from './routes/_shell/dashboard/index'
+import { Route as ShellDevicesIndexRouteImport } from './routes/_shell/devices/index'
+import { Route as ShellModelsIndexRouteImport } from './routes/_shell/models/index'
+import { Route as ShellPolicyIndexRouteImport } from './routes/_shell/policy/index'
+import { Route as ShellTrustStoreIndexRouteImport } from './routes/_shell/trust-store/index'
+import { Route as ShellUsersIndexRouteImport } from './routes/_shell/users/index'
 import { Route as ShellChecksCheckIdIndexRouteImport } from './routes/_shell/checks/$checkId/index'
 
 const IndexRoute = IndexRouteImport.update({
@@ -24,6 +30,11 @@ const ShellRouteRoute = ShellRouteRouteImport.update({
   id: '/_shell',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShellAuditIndexRoute = ShellAuditIndexRouteImport.update({
+  id: '/audit/',
+  path: '/audit/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
 const ShellChecksIndexRoute = ShellChecksIndexRouteImport.update({
   id: '/checks/',
   path: '/checks/',
@@ -34,6 +45,31 @@ const ShellDashboardIndexRoute = ShellDashboardIndexRouteImport.update({
   path: '/dashboard/',
   getParentRoute: () => ShellRouteRoute,
 } as any)
+const ShellDevicesIndexRoute = ShellDevicesIndexRouteImport.update({
+  id: '/devices/',
+  path: '/devices/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
+const ShellModelsIndexRoute = ShellModelsIndexRouteImport.update({
+  id: '/models/',
+  path: '/models/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
+const ShellPolicyIndexRoute = ShellPolicyIndexRouteImport.update({
+  id: '/policy/',
+  path: '/policy/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
+const ShellTrustStoreIndexRoute = ShellTrustStoreIndexRouteImport.update({
+  id: '/trust-store/',
+  path: '/trust-store/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
+const ShellUsersIndexRoute = ShellUsersIndexRouteImport.update({
+  id: '/users/',
+  path: '/users/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
 const ShellChecksCheckIdIndexRoute = ShellChecksCheckIdIndexRouteImport.update({
   id: '/checks/$checkId/',
   path: '/checks/$checkId/',
@@ -42,35 +78,79 @@ const ShellChecksCheckIdIndexRoute = ShellChecksCheckIdIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/audit/': typeof ShellAuditIndexRoute
   '/checks/': typeof ShellChecksIndexRoute
   '/dashboard/': typeof ShellDashboardIndexRoute
+  '/devices/': typeof ShellDevicesIndexRoute
+  '/models/': typeof ShellModelsIndexRoute
+  '/policy/': typeof ShellPolicyIndexRoute
+  '/trust-store/': typeof ShellTrustStoreIndexRoute
+  '/users/': typeof ShellUsersIndexRoute
   '/checks/$checkId/': typeof ShellChecksCheckIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/audit': typeof ShellAuditIndexRoute
   '/checks': typeof ShellChecksIndexRoute
   '/dashboard': typeof ShellDashboardIndexRoute
+  '/devices': typeof ShellDevicesIndexRoute
+  '/models': typeof ShellModelsIndexRoute
+  '/policy': typeof ShellPolicyIndexRoute
+  '/trust-store': typeof ShellTrustStoreIndexRoute
+  '/users': typeof ShellUsersIndexRoute
   '/checks/$checkId': typeof ShellChecksCheckIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_shell': typeof ShellRouteRouteWithChildren
+  '/_shell/audit/': typeof ShellAuditIndexRoute
   '/_shell/checks/': typeof ShellChecksIndexRoute
   '/_shell/dashboard/': typeof ShellDashboardIndexRoute
+  '/_shell/devices/': typeof ShellDevicesIndexRoute
+  '/_shell/models/': typeof ShellModelsIndexRoute
+  '/_shell/policy/': typeof ShellPolicyIndexRoute
+  '/_shell/trust-store/': typeof ShellTrustStoreIndexRoute
+  '/_shell/users/': typeof ShellUsersIndexRoute
   '/_shell/checks/$checkId/': typeof ShellChecksCheckIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/checks/' | '/dashboard/' | '/checks/$checkId/'
+  fullPaths:
+    | '/'
+    | '/audit/'
+    | '/checks/'
+    | '/dashboard/'
+    | '/devices/'
+    | '/models/'
+    | '/policy/'
+    | '/trust-store/'
+    | '/users/'
+    | '/checks/$checkId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/checks' | '/dashboard' | '/checks/$checkId'
+  to:
+    | '/'
+    | '/audit'
+    | '/checks'
+    | '/dashboard'
+    | '/devices'
+    | '/models'
+    | '/policy'
+    | '/trust-store'
+    | '/users'
+    | '/checks/$checkId'
   id:
     | '__root__'
     | '/'
     | '/_shell'
+    | '/_shell/audit/'
     | '/_shell/checks/'
     | '/_shell/dashboard/'
+    | '/_shell/devices/'
+    | '/_shell/models/'
+    | '/_shell/policy/'
+    | '/_shell/trust-store/'
+    | '/_shell/users/'
     | '/_shell/checks/$checkId/'
   fileRoutesById: FileRoutesById
 }
@@ -95,6 +175,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_shell/audit/': {
+      id: '/_shell/audit/'
+      path: '/audit'
+      fullPath: '/audit/'
+      preLoaderRoute: typeof ShellAuditIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
     '/_shell/checks/': {
       id: '/_shell/checks/'
       path: '/checks'
@@ -109,6 +196,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellDashboardIndexRouteImport
       parentRoute: typeof ShellRouteRoute
     }
+    '/_shell/devices/': {
+      id: '/_shell/devices/'
+      path: '/devices'
+      fullPath: '/devices/'
+      preLoaderRoute: typeof ShellDevicesIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
+    '/_shell/models/': {
+      id: '/_shell/models/'
+      path: '/models'
+      fullPath: '/models/'
+      preLoaderRoute: typeof ShellModelsIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
+    '/_shell/policy/': {
+      id: '/_shell/policy/'
+      path: '/policy'
+      fullPath: '/policy/'
+      preLoaderRoute: typeof ShellPolicyIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
+    '/_shell/trust-store/': {
+      id: '/_shell/trust-store/'
+      path: '/trust-store'
+      fullPath: '/trust-store/'
+      preLoaderRoute: typeof ShellTrustStoreIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
+    '/_shell/users/': {
+      id: '/_shell/users/'
+      path: '/users'
+      fullPath: '/users/'
+      preLoaderRoute: typeof ShellUsersIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
     '/_shell/checks/$checkId/': {
       id: '/_shell/checks/$checkId/'
       path: '/checks/$checkId'
@@ -120,14 +242,26 @@ declare module '@tanstack/react-router' {
 }
 
 interface ShellRouteRouteChildren {
+  ShellAuditIndexRoute: typeof ShellAuditIndexRoute
   ShellChecksIndexRoute: typeof ShellChecksIndexRoute
   ShellDashboardIndexRoute: typeof ShellDashboardIndexRoute
+  ShellDevicesIndexRoute: typeof ShellDevicesIndexRoute
+  ShellModelsIndexRoute: typeof ShellModelsIndexRoute
+  ShellPolicyIndexRoute: typeof ShellPolicyIndexRoute
+  ShellTrustStoreIndexRoute: typeof ShellTrustStoreIndexRoute
+  ShellUsersIndexRoute: typeof ShellUsersIndexRoute
   ShellChecksCheckIdIndexRoute: typeof ShellChecksCheckIdIndexRoute
 }
 
 const ShellRouteRouteChildren: ShellRouteRouteChildren = {
+  ShellAuditIndexRoute: ShellAuditIndexRoute,
   ShellChecksIndexRoute: ShellChecksIndexRoute,
   ShellDashboardIndexRoute: ShellDashboardIndexRoute,
+  ShellDevicesIndexRoute: ShellDevicesIndexRoute,
+  ShellModelsIndexRoute: ShellModelsIndexRoute,
+  ShellPolicyIndexRoute: ShellPolicyIndexRoute,
+  ShellTrustStoreIndexRoute: ShellTrustStoreIndexRoute,
+  ShellUsersIndexRoute: ShellUsersIndexRoute,
   ShellChecksCheckIdIndexRoute: ShellChecksCheckIdIndexRoute,
 }
 

@@ -188,6 +188,29 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
 - Paged reads retry when the total changes or a duplicate/missing record
   appears, so the set is consistent.
 
+## Web management (`apps/web`)
+
+- Sidebar shell (`@mesob/ui` Sidebar): Overview, Checks, Audit log, Devices,
+  Users, Face engines, Policy, Trust store. The default menu button variant
+  tints every item; `app-sidebar.tsx` overrides it so only the active page is
+  highlighted.
+- Access gate: the hosted console is built without `VITE_API_KEY`. It probes
+  `GET /api/users` without a key; a 401 shows the sign-in form, which keeps
+  the key in `sessionStorage` (this tab only). Any later 401 clears it. A
+  local API with no `API_KEY` skips the form.
+- The API key is still only a shared speed bump: anyone with it can manage
+  users and devices. Real auth and per-role permissions are needed before a
+  pilot.
+- Approvals and role grants are recorded as the seeded `demo-admin` until
+  auth exists. The seeded `demo-admin` / `demo-officer` are system accounts:
+  status and roles are fixed (suspending them would break check recording).
+- Revoked users and devices are final (409). A suspended or revoked device
+  gets 403 on check create, so suspending a lost phone takes effect at once.
+- Simulated model, policy or trust store versions can never be approved
+  (409); approval sets `approved_by` / `approved_at` once.
+- Management e2e (`apps/api/e2e/management.e2e.ts`) writes to the real
+  database and deletes its user and device afterwards.
+
 ## Web API client
 
 - Same as jiret-v2: `pnpm gen:api` (root `scripts/generate-api.mjs web`)
@@ -263,11 +286,20 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
 
 ## Landing (`apps/landing`)
 
-- Story order: hero, threat, desk, flow, control, trust, supervisor, status,
-  next step. Each `Section` ends with a `handoff` line that names the next
-  section; keep the chain intact when adding or moving a section.
-- Mockups (hero result, decision card, audit chain, console) carry a
-  "Simulated" or "Layout only" badge and a caption. Never add numbers,
+- Brand is PassGuard (user choice, Dec 2026) on landing and console; package
+  names stay `@photo-check/*`. Hosted at `passguard.mela-create.com`, console
+  at `console.passguard.mela-create.com`.
+- Light theme by default (`theme-script.ts`). Story order: hero (white),
+  threat, flow, control, trust (`tone="ink"`, forced dark), specifications,
+  supervisor, status, CTA (ink). Numbers run 01-07 in a mono label column.
+- Editorial look, user asked for "not AI slop": no glow blobs, grid
+  backgrounds, pill badges or buttons, icons in tinted squares, hover lifts or
+  large shadows. Use hairline borders, numbered rows and plain type instead.
+- Copy matches what runs today: real chip reads on Android, open YuNet /
+  SFace / MiniFASNet engines not yet evaluated, morph "not checked", empty
+  trust store. Keep `status-data.ts` and `flow-steps.ts` in sync with reality.
+- Mockups (hero result, decision card, audit chain, console) carry an
+  "Example" or "Layout only" badge and a caption. Never add numbers,
   accuracy figures, logos or testimonials to them.
 - `@mesob/ui/components/*` maps to `components/ui/*`, so the package
   `ThemeToggle` is not importable; the landing has its own.
@@ -279,15 +311,11 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
   `render={<a />}` fails `useAnchorContent`. Use `LinkButton`
   (`buttonVariants` on a plain anchor) for links.
 - Brand is emerald (`#047857` light, `#6EE7B7` dark) on green-tinted
-  neutrals, in oklch in `src/styles/theme.css`. Use primary only for main
-  buttons, section numbers, links and the flow progress rail; icons and
-  dividers stay neutral. Minimal style: hairline dividers, no card grids.
-- Hero and flow copy speak of real-time checks and engines "in validation";
-  the words mock and demo stay out of them, but simulated scores are still
-  labelled (badge on the result mockup, status lines). No timing claims
-  until the pilot measures check duration.
+  neutrals, in oklch in `src/styles/theme.css`.
 - Mobile menu links scroll in `requestAnimationFrame` after closing the menu;
   unmounting the menu during the default anchor jump cancels the scroll.
+- `VITE_SUPERVISOR_URL` and `VITE_API_URL` are read at build time for the
+  console and API reference links.
 
 ## Mobile flow
 
@@ -348,3 +376,28 @@ settings captions, cancel confirm): all draft.
   not real auth.
 - Expo Kotlin `Function { }` blocks must return a value: `return@Function`
   alone is `Unit` and fails `compileReleaseKotlin`; use `return@Function null`.
+
+## Hosting web and landing (Cloudflare Workers)
+
+- `pnpm deploy:console` and `pnpm deploy:landing` build with the
+  production `VITE_*` values inline in each package's `build:cloudflare`
+  script, then `wrangler deploy`. Inline env wins over `.env.local`; the
+  console build sets `VITE_API_KEY=` empty so the local key is never
+  bundled. Grep `dist/` for the key after changing the build.
+- `@cloudflare/vite-plugin` is pinned to v1: v2 (beta) ignores
+  `wrangler.jsonc`, needs `cloudflare.config.ts` and the `cf` CLI, and its
+  builds cannot be deployed with wrangler. The plugin is only added on
+  `vite build`, so `pnpm dev:*` stays plain Vite.
+- Workers: `passguard-landing` (`passguard.mela-create.com`),
+  `passguard-console` (`console.passguard.mela-create.com`),
+  `photo-check-api` proxy (`api.passguard.mela-create.com` plus the old
+  `photo-check-api.mela-create.com`, which the installed APK still calls).
+- The Render API allows one CORS origin (`WEB_ORIGIN`), so the proxy answers
+  preflights and sets `access-control-allow-origin` itself for
+  `ALLOWED_ORIGINS`.
+- Nested subdomains (`console.passguard...`, `api.passguard...`) are not
+  covered by the zone's universal `*.mela-create.com` certificate; the
+  Workers custom domain issues its own certificate, which takes a few
+  minutes after the first deploy (TLS handshake failure until then).
+- New API routes reach the hosted API only after Render redeploys from the
+  pushed repo.

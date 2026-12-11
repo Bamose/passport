@@ -8,7 +8,7 @@ import { supervisorUrl } from '@/lib/env';
 import { scrollToHash } from '@/lib/scroll-to-hash';
 
 const navItems = [
-  { href: '#threat', label: 'The threat' },
+  { href: '#threat', label: 'Threats' },
   { href: '#flow', label: 'How it works' },
   { href: '#control', label: 'Officer control' },
   { href: '#trust', label: 'Privacy' },
@@ -19,7 +19,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-30 border-border border-b bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-border border-b bg-background">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Brand />
         <nav aria-label="Main" className="hidden lg:block">
@@ -27,7 +27,7 @@ export function SiteHeader() {
             {navItems.map((item) => (
               <li key={item.href}>
                 <a
-                  className="rounded-md px-3 py-2 text-muted-foreground text-sm hover:text-foreground"
+                  className="px-3 py-2 text-muted-foreground text-sm hover:text-foreground"
                   href={item.href}
                 >
                   {item.label}
@@ -36,15 +36,15 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5">
           <ThemeToggle />
           <LinkButton
-            href={supervisorUrl}
             className="hidden sm:inline-flex"
+            href={supervisorUrl}
             size="sm"
             variant="outline"
           >
-            Supervisor console
+            Sign in to console
           </LinkButton>
           <Button
             aria-controls="mobile-nav"
@@ -68,7 +68,7 @@ export function SiteHeader() {
           <ul className="mx-auto flex max-w-6xl flex-col px-4 py-2 sm:px-6">
             {[
               ...navItems,
-              { href: supervisorUrl, label: 'Supervisor console' },
+              { href: supervisorUrl, label: 'Sign in to console' },
             ].map((item) => (
               <li key={item.href}>
                 <a

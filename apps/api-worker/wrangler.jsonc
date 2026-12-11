@@ -6,10 +6,14 @@
   "observability": { "enabled": true },
   "workers_dev": false,
   "routes": [
-    { "pattern": "photo-check-api.mela-create.com", "custom_domain": true }
+    { "pattern": "photo-check-api.mela-create.com", "custom_domain": true },
+    { "pattern": "api.passguard.mela-create.com", "custom_domain": true }
   ],
   "triggers": { "crons": ["*/10 * * * *"] },
-  "vars": { "ORIGIN_URL": "https://photo-check-api.onrender.com" },
+  "vars": {
+    "ORIGIN_URL": "https://photo-check-api.onrender.com",
+    "ALLOWED_ORIGINS": "https://console.passguard.mela-create.com,https://passguard.mela-create.com"
+  },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["PhotoCheckApi"] },
     { "tag": "v2", "deleted_classes": ["PhotoCheckApi"] }

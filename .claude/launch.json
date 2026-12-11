@@ -12,6 +12,12 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@photo-check/web", "dev"],
       "port": 5699
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "@photo-check/landing", "dev"],
+      "port": 5700
     }
   ]
 }

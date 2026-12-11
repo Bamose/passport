@@ -6,6 +6,7 @@ import {
 } from '@mesob/ui/components/card';
 import { createFileRoute } from '@tanstack/react-router';
 import { ChecksTable } from '@/components/checks-table';
+import { PageHeader } from '@/components/page-header';
 import { useAllChecks } from '@/hooks/use-all-checks';
 import { errorMessage } from '@/lib/error-message';
 import { AggregateReportCard } from './-components/aggregate-report-card';
@@ -23,14 +24,10 @@ function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">
-          All records received by the server, including simulated checks.
-          Refreshes every 15 seconds. Records pending on devices are not
-          included.
-        </p>
-      </div>
+      <PageHeader
+        description="All records received by the server, including simulated checks. Refreshes every 15 seconds. Records still pending on phones are not included."
+        title="Overview"
+      />
       {error ? (
         <p className="text-sm text-destructive">
           Could not reach the API: {errorMessage(error)}

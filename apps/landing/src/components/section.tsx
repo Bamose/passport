@@ -1,5 +1,10 @@
-import { IconArrowDown } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
+
+const TONES = {
+  plain: 'bg-background',
+  muted: 'bg-muted',
+  ink: 'dark bg-ink text-foreground',
+};
 
 type SectionProps = {
   id: string;
@@ -7,7 +12,7 @@ type SectionProps = {
   kicker: string;
   title: string;
   lead: ReactNode;
-  handoff?: { text: string; href: string; label: string };
+  tone?: keyof typeof TONES;
   children: ReactNode;
 };
 
@@ -17,7 +22,7 @@ export function Section({
   kicker,
   title,
   lead,
-  handoff,
+  tone = 'plain',
   children,
 }: SectionProps) {
   const headingId = `${id}-heading`;
@@ -25,52 +30,30 @@ export function Section({
   return (
     <section
       aria-labelledby={headingId}
-      className="border-border border-t"
+      className={`border-border border-t ${TONES[tone]}`}
       id={id}
     >
-      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-32 lg:px-8">
-        <div className="max-w-3xl">
-          <p className="flex items-center gap-3 font-medium font-mono text-muted-foreground text-xs uppercase tracking-[0.18em]">
-            <span className="text-primary">{index}</span>
-            <span aria-hidden="true" className="h-px w-8 bg-border" />
-            <span>{kicker}</span>
+      <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
+        <div className="grid gap-6 lg:grid-cols-[12rem_1fr] lg:gap-12">
+          <p className="font-mono text-muted-foreground text-xs uppercase tracking-[0.14em] lg:pt-3">
+            <span className="text-foreground">{index}</span>
+            <span className="mx-2">/</span>
+            {kicker}
           </p>
-          <h2
-            className="mt-5 text-balance font-semibold text-4xl tracking-tight sm:text-5xl lg:leading-[1.08]"
-            id={headingId}
-          >
-            {title}
-          </h2>
-          <div className="mt-6 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
-            {lead}
+          <div className="max-w-3xl">
+            <h2
+              className="text-balance font-semibold text-3xl tracking-[-0.02em] sm:text-[2.75rem] sm:leading-[1.1]"
+              id={headingId}
+            >
+              {title}
+            </h2>
+            <div className="mt-5 max-w-2xl text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
+              {lead}
+            </div>
           </div>
         </div>
-        <div className="mt-14 sm:mt-20">{children}</div>
-        {handoff ? <Handoff {...handoff} /> : null}
+        <div className="mt-14 lg:mt-16">{children}</div>
       </div>
     </section>
-  );
-}
-
-function Handoff({
-  text,
-  href,
-  label,
-}: {
-  text: string;
-  href: string;
-  label: string;
-}) {
-  return (
-    <div className="mt-20 flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-      <p className="max-w-2xl text-pretty text-foreground">{text}</p>
-      <a
-        className="inline-flex shrink-0 items-center gap-2 font-medium text-primary text-sm hover:underline"
-        href={href}
-      >
-        {label}
-        <IconArrowDown aria-hidden="true" size={16} />
-      </a>
-    </div>
   );
 }

@@ -1,10 +1,13 @@
 import { and, eq } from 'drizzle-orm';
 
 import { DEMO_IDENTITY_PROVIDER } from '@/constants/pilot-references';
-import type { Database } from '@/db';
+import type { Database, Transaction } from '@/db';
 import { usersInPhotoCheck } from '@/db/schema';
 
-export async function findDemoUserId(db: Database, subject: string) {
+export async function findDemoUserId(
+  db: Database | Transaction,
+  subject: string,
+) {
   const [user] = await db
     .select({ id: usersInPhotoCheck.id })
     .from(usersInPhotoCheck)

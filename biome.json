@@ -230,7 +230,8 @@
         "apps/api/src/types/context.ts",
         "apps/mobile/app.config.ts",
         "apps/web/src/routes/__root.tsx",
-        "apps/web/src/lib/check-labels.ts"
+        "apps/web/src/lib/check-labels.ts",
+        "apps/web/src/lib/management-labels.ts"
       ],
       "linter": {
         "rules": {

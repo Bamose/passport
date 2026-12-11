@@ -1,17 +1,17 @@
-import { IconScan } from '@tabler/icons-react';
+import { BrandShield } from '@/components/brand-shield';
 
-export function Brand() {
+export function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
     <a
-      aria-label="Photo Check, back to top"
+      aria-label="PassGuard, back to top"
       className="inline-flex items-center gap-2.5"
       href="#top"
     >
-      <span className="grid size-8 place-items-center rounded-md bg-primary text-primary-foreground">
-        <IconScan aria-hidden="true" size={18} stroke={1.8} />
-      </span>
-      <span className="font-semibold text-base tracking-tight">
-        Photo Check
+      <BrandShield />
+      <span
+        className={`font-semibold text-base tracking-tight ${onDark ? 'text-ink-foreground' : ''}`}
+      >
+        PassGuard
       </span>
     </a>
   );

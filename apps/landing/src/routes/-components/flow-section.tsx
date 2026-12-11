@@ -9,15 +9,11 @@ export function FlowSection() {
 
   return (
     <Section
-      handoff={{
-        text: 'The advisory is where the system stops. What happens next belongs to the officer.',
-        href: '#control',
-        label: 'The officer decides',
-      }}
       id="flow"
-      index="03"
+      index="02"
       kicker="How a check works"
-      lead="Each step adds one photo of the same traveller and makes one more comparison possible. Every comparison is designed to return while the traveller is still at the desk, and each one answers one of the four threats."
+      lead="Each step adds one photo of the same traveller and makes one more comparison possible. Each comparison answers one of the four threats, while the traveller is still at the desk."
+      tone="muted"
       title="Four steps from passport to advisory."
     >
       <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
@@ -27,34 +23,34 @@ export function FlowSection() {
             const reached = index <= active;
             return (
               <li
-                className={`border-l-2 ${reached ? 'border-primary' : 'border-border'}`}
+                className={`border-l-2 ${selected ? 'border-primary bg-card' : 'border-border'}`}
                 key={item.title}
               >
                 <button
                   aria-pressed={selected}
-                  className="w-full py-5 pr-2 pl-5 text-left sm:pl-6"
+                  className="flex w-full gap-4 p-5 text-left"
                   onClick={() => setActive(index)}
                   type="button"
                 >
-                  <span className="flex items-baseline gap-3">
-                    <span
-                      className={`font-mono text-xs ${reached ? 'text-primary' : 'text-muted-foreground'}`}
-                    >
-                      Step {index + 1}
-                    </span>
+                  <span
+                    className={`w-6 shrink-0 pt-1 font-mono text-sm ${reached ? 'text-primary' : 'text-muted-foreground'}`}
+                  >
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex flex-col">
                     <span
                       className={`font-semibold text-lg ${selected ? 'text-foreground' : 'text-muted-foreground'}`}
                     >
                       {item.title}
                     </span>
-                  </span>
-                  <span className="mt-2 block text-muted-foreground text-sm leading-relaxed">
-                    {item.text}
+                    <span className="mt-1.5 block text-muted-foreground text-sm leading-relaxed">
+                      {item.text}
+                    </span>
                   </span>
                 </button>
                 {selected ? (
                   <FlowPanel
-                    className="mb-4 ml-5 lg:hidden"
+                    className="mx-5 mb-5 lg:hidden"
                     id="flow-panel-inline"
                     index={index}
                     step={item}

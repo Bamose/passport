@@ -13,13 +13,13 @@ export const Route = createRootRoute({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { name: 'theme-color', content: '#08130F' },
+      { name: 'theme-color', content: '#FFFFFF' },
       {
         name: 'description',
         content:
-          'Real-time passport photo checks at the border desk: Photo Check compares the printed photo, the chip photo and the live face, then gives the officer one advisory. Face engines are in validation and their scores are simulated until then.',
+          'PassGuard checks passport photos at the border desk: it compares the printed photo, the chip photo and the live face, then gives the officer one advisory with plain reasons.',
       },
-      { title: 'Photo Check | Passport photo checks at the desk' },
+      { title: 'PassGuard | Passport photo checks at the desk' },
     ],
     links: [{ rel: 'stylesheet', href: appCss }],
     scripts: [{ children: THEME_SCRIPT }],
@@ -34,7 +34,7 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body suppressHydrationWarning>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Outlet />
         </ThemeProvider>
         <Scripts />
