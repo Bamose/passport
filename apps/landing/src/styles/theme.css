@@ -47,10 +47,22 @@
 }
 
 @theme inline {
+  --animate-demo-in: demo-in 0.35s ease-out both;
   --color-clear: var(--signal-clear);
   --color-review: var(--signal-review);
   --color-fail: var(--signal-fail);
   --color-ink: var(--surface-ink);
   --color-ink-foreground: var(--surface-ink-foreground);
   --color-ink-muted: var(--surface-ink-muted);
+}
+
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

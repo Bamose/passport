@@ -298,8 +298,12 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
 - Copy matches what runs today: real chip reads on Android, open YuNet /
   SFace / MiniFASNet engines not yet evaluated, morph "not checked", empty
   trust store. Keep `status-data.ts` and `flow-steps.ts` in sync with reality.
-- Mockups (hero result, decision card, audit chain, console) carry an
-  "Example" or "Layout only" badge and a caption. Never add numbers,
+- Hero is a looping demo of the officer app result screen (`use-demo-loop`,
+  `demo-scenarios.ts`): genuine, photo swap, impostor, unknown issuer. Phone
+  frame from `sm` up; below `sm` the frame is dropped and it renders as a flat
+  card (a phone inside a phone looked wrong). Reduced motion shows the static
+  result. Scenario copy must match the real mobile result screen labels. Other mockups (decision card, audit chain,
+  console) carry an "Example" or "Layout only" badge and a caption. Never add numbers,
   accuracy figures, logos or testimonials to them.
 - `@mesob/ui/components/*` maps to `components/ui/*`, so the package
   `ThemeToggle` is not importable; the landing has its own.
