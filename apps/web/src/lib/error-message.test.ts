@@ -8,5 +8,7 @@ test('reads API error bodies, thrown errors and unknown values', () => {
     errorMessage(new TypeError('Failed to fetch')),
     'Failed to fetch',
   );
+  assert.equal(errorMessage('404 Not Found\n'), '404 Not Found');
+  assert.equal(errorMessage(''), 'Request failed');
   assert.equal(errorMessage(null), 'Request failed');
 });

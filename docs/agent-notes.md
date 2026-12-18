@@ -378,6 +378,10 @@ settings captions, cancel confirm): all draft.
   Render environment and in the EAS `preview` environment as a sensitive
   `EXPO_PUBLIC_API_KEY`. It is built into the APK, so it is a speed bump,
   not real auth.
+- Render does not redeploy on push: a console page that 404s while
+  `/api/health` is fine means the API build is older than the console.
+  Compare the paths in `/api/openapi.json` (with the key) to
+  `apps/web/src/data/openapi.json`, then trigger a manual Render deploy.
 - Expo Kotlin `Function { }` blocks must return a value: `return@Function`
   alone is `Unit` and fails `compileReleaseKotlin`; use `return@Function null`.
 
