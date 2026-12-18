@@ -382,6 +382,10 @@ settings captions, cancel confirm): all draft.
   `/api/health` is fine means the API build is older than the console.
   Compare the paths in `/api/openapi.json` (with the key) to
   `apps/web/src/data/openapi.json`, then trigger a manual Render deploy.
+- The Dockerfile build stage runs `pnpm install --ignore-scripts`: the root
+  `prepare` (`lefthook install`) needs git, which the slim image lacks.
+  Native packages are installed by npm in the runtime stage, so the
+  bundling stage needs no install scripts.
 - Expo Kotlin `Function { }` blocks must return a value: `return@Function`
   alone is `Unit` and fails `compileReleaseKotlin`; use `return@Function null`.
 

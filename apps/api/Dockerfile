@@ -2,7 +2,7 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /repo
 RUN corepack enable
 COPY . .
-RUN pnpm install --frozen-lockfile --filter @photo-check/api... \
+RUN pnpm install --frozen-lockfile --ignore-scripts --filter @photo-check/api... \
   && pnpm --filter @photo-check/api build
 
 FROM node:22-bookworm-slim
