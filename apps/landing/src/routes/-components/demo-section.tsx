@@ -1,17 +1,24 @@
+import { IconSearch } from '@tabler/icons-react';
 import { useState } from 'react';
+import { BrandMark } from '@/components/brand-mark';
 import { Section } from '@/components/section';
 import { DemoApp } from './demo-app';
 import { DEMO_CASES } from './demo-data';
+import { caseRef, DemoQueue } from './demo-queue';
 
 export function DemoSection() {
   const [selected, setSelected] = useState(0);
   const [stage, setStage] = useState(0);
-  const [recorded, setRecorded] = useState(false);
+  const [done, setDone] = useState<number[]>([]);
 
   const choose = (index: number) => {
     setSelected(index);
     setStage(0);
-    setRecorded(false);
+  };
+
+  const reset = () => {
+    setStage(0);
+    setDone((current) => current.filter((index) => index !== selected));
   };
 
   return (
@@ -22,43 +29,42 @@ export function DemoSection() {
       title="Take the officer's seat."
       tone="card"
     >
-      <div className="grid gap-5 lg:grid-cols-[16rem_1fr] lg:gap-8">
-        <div className="min-w-0">
-          <p className="mb-3 font-medium text-sm">Select a specimen case</p>
-          <ul className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0">
-            {DEMO_CASES.map((item, index) => (
-              <li className="shrink-0 snap-start" key={item.name}>
-                <button
-                  aria-pressed={selected === index}
-                  className={`w-full rounded-xl border px-4 py-2.5 text-left text-sm transition-colors lg:py-3 ${selected === index ? 'border-primary bg-primary text-primary-foreground' : 'border-border bg-background hover:border-primary/40'}`}
-                  onClick={() => choose(index)}
-                  type="button"
-                >
-                  <span className="block whitespace-nowrap font-medium">
-                    {item.name}
-                  </span>
-                  <span
-                    className={`hidden text-xs lg:block ${selected === index ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}
-                  >
-                    {item.desc}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 hidden text-muted-foreground text-xs leading-relaxed lg:block">
-            Every case is fictional. Recorded decisions stay in this page
-            session and appear in the supervisor workspace.
-          </p>
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="flex h-12 items-center gap-3 bg-ink px-4 text-ink-foreground sm:px-5">
+          <BrandMark className="size-6" />
+          <span className="font-semibold text-sm">PassGuard Officer</span>
+          <span className="hidden truncate text-ink-muted text-xs md:inline">
+            / Inspections / Queue /{' '}
+            <span className="font-mono text-ink-foreground">
+              {caseRef(selected)}
+            </span>
+          </span>
+          <span className="ml-auto hidden h-7 w-52 items-center gap-2 rounded-md bg-white/8 px-2.5 text-ink-muted text-xs lg:flex">
+            <IconSearch aria-hidden="true" size={13} />
+            Search cases
+          </span>
+          <span className="ml-auto rounded-md border border-white/15 px-2 py-1 font-mono text-[11px] text-ink-muted lg:ml-0">
+            Desk 03
+          </span>
+          <span
+            aria-hidden="true"
+            className="flex size-7 items-center justify-center rounded-full bg-mint font-semibold text-[11px] text-ink"
+          >
+            OA
+          </span>
         </div>
-        <DemoApp
-          item={DEMO_CASES[selected]}
-          onRecorded={() => setRecorded(true)}
-          onReset={() => choose(selected)}
-          onStage={setStage}
-          recorded={recorded}
-          stage={stage}
-        />
+        <div className="grid lg:grid-cols-[17rem_1fr]">
+          <DemoQueue done={done} onSelect={choose} selected={selected} />
+          <DemoApp
+            caseId={caseRef(selected)}
+            item={DEMO_CASES[selected]}
+            onRecorded={() => setDone((current) => [...current, selected])}
+            onReset={reset}
+            onStage={setStage}
+            recorded={done.includes(selected)}
+            stage={stage}
+          />
+        </div>
       </div>
     </Section>
   );
