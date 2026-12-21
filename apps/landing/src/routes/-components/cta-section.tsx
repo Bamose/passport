@@ -1,43 +1,47 @@
 import { IconArrowRight } from '@tabler/icons-react';
 import { LinkButton } from '@/components/link-button';
+import { CONTAINER } from '@/components/section';
 import { supervisorUrl } from '@/lib/env';
 
 export function CtaSection() {
   return (
     <section
       aria-labelledby="next-heading"
-      className="dark bg-ink text-ink-foreground"
+      className="bg-cta py-10 text-cta-ink min-[601px]:py-14"
       id="next"
     >
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-32 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:px-8">
+      <div
+        className={`${CONTAINER} flex flex-col items-start justify-between gap-[30px] min-[901px]:flex-row min-[901px]:items-center`}
+      >
         <div>
-          <p className="font-mono text-ink-muted text-xs uppercase tracking-[0.14em]">
-            Next step
+          <p className="flex items-center gap-[9px] font-semibold text-[11px] uppercase leading-[1.5] tracking-[0.16em]">
+            <span
+              aria-hidden="true"
+              className="size-[7px] rounded-full bg-eyebrow-dot"
+            />
+            Explore PassGuard
           </p>
           <h2
-            className="mt-5 text-balance font-semibold text-4xl tracking-tight sm:text-5xl lg:leading-[1.08]"
+            className="mt-[15px] max-w-[720px] font-[650] text-[clamp(34px,4vw,54px)] leading-[1.04] tracking-[-0.055em]"
             id="next-heading"
           >
-            Help take PassGuard from prototype to pilot.
+            Follow a check from the passport to the inspection record.
           </h2>
-          <p className="mt-5 max-w-2xl text-pretty text-ink-muted text-lg leading-relaxed">
-            The prototype reads real chips and runs real face engines today.
-            Moving to a pilot takes genuine specimens, issuer certificates and
-            evaluated engines, agreed with the people who run the desks.
-          </p>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-          <LinkButton href={supervisorUrl} size="lg">
-            Open the supervisor console
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <LinkButton
+            className="bg-cta-green text-white hover:bg-cta-green-hover"
+            href="#demo"
+          >
+            Try an inspection
             <IconArrowRight aria-hidden="true" size={16} />
           </LinkButton>
           <LinkButton
-            href="#flow"
-            className="border-ink-muted/40 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
-            size="lg"
+            className="border-cta-ink bg-transparent text-cta-ink hover:bg-cta-ghost-hover hover:text-cta-ink"
+            href={supervisorUrl}
             variant="outline"
           >
-            Review how a check works
+            Supervisor preview
           </LinkButton>
         </div>
       </div>

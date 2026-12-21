@@ -1,53 +1,110 @@
+import {
+  IconArrowUpRight,
+  IconDeviceMobile,
+  IconFileText,
+  IconLayoutDashboard,
+  IconStack2,
+} from '@tabler/icons-react';
+import { type ReactNode, useState } from 'react';
+import { LinkButton } from '@/components/link-button';
 import { Section } from '@/components/section';
-import { ConsoleMock } from './console-mock';
+import { supervisorUrl } from '@/lib/env';
+import { useDemoRecords } from './demo-records';
+import {
+  DevicesView,
+  ModelsView,
+  OverviewView,
+  RecordsTable,
+} from './supervisor-views';
 
-const points = [
-  {
-    title: 'Aggregates first',
-    text: 'Checks, advisories needing review, missing trusted references, overrides and referrals, counted across the records officer devices have sent.',
-  },
-  {
-    title: 'Overrides, by reason',
-    text: 'Where officers disagree with the advisory, and why. A pattern of overrides is how a weak threshold or a bad capture station shows up.',
-  },
-  {
-    title: 'Versions on every record',
-    text: 'Each record names the engine and policy versions that produced it, so a result can be traced to the configuration that made it.',
-  },
-  {
-    title: 'Devices, users and approvals',
-    text: 'Suspend a lost phone at once, grant or revoke roles, and approve engine, policy and trust store versions. Simulated versions can never be approved.',
-  },
-  {
-    title: 'Gaps shown, not hidden',
-    text: 'A break in a device chain appears as records not yet received. The aggregate CSV export carries no rows or identifiers.',
-  },
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: IconLayoutDashboard },
+  { id: 'records', label: 'Decision records', icon: IconFileText },
+  { id: 'devices', label: 'Device access', icon: IconDeviceMobile },
+  { id: 'models', label: 'Models and policies', icon: IconStack2 },
+] as const;
+
+type TabId = (typeof TABS)[number]['id'];
+
+const POINTS = [
+  'Overrides grouped by reason show a weak threshold or a bad capture station.',
+  'Every record names the engine, policy and trust store versions behind it.',
+  'Suspend a lost phone at once. Simulated engine versions can never be approved.',
 ];
 
 export function SupervisorSection() {
+  const [tab, setTab] = useState<TabId>('overview');
+  const { records } = useDemoRecords();
+
+  const views: Record<TabId, ReactNode> = {
+    overview: <OverviewView records={records} />,
+    records: <RecordsTable records={records} />,
+    devices: <DevicesView />,
+    models: <ModelsView />,
+  };
+
   return (
     <Section
-      id="supervisor"
-      index="06"
-      kicker="Supervisor view"
-      lead="The console turns image-free records into the questions a supervisor asks, and gives administrators one place to manage the phones, people and configuration behind every check."
-      title="Supervisors see patterns, not passports."
+      eyebrow="Supervisor workspace"
+      id="supervisors"
+      lead="Inspection teams review outcomes, manage device access and know which rules produced each result. Decisions you record in the officer demo appear here."
+      title="See what happened after the check."
     >
-      <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
-        <dl className="grid gap-6 sm:grid-cols-2 lg:grid-cols-1">
-          {points.map((point) => (
-            <div
-              className="border-primary/40 border-l-2 pl-4"
-              key={point.title}
-            >
-              <dt className="font-semibold">{point.title}</dt>
-              <dd className="mt-1 text-muted-foreground text-sm leading-relaxed">
-                {point.text}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <ConsoleMock />
+      <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
+        <div className="flex flex-col gap-6">
+          <ul className="space-y-4">
+            {POINTS.map((point) => (
+              <li
+                className="border-primary/50 border-l-2 pl-4 text-muted-foreground leading-relaxed"
+                key={point}
+              >
+                {point}
+              </li>
+            ))}
+          </ul>
+          <div>
+            <LinkButton href={supervisorUrl} variant="outline">
+              Open product console
+              <IconArrowUpRight aria-hidden="true" size={16} />
+            </LinkButton>
+          </div>
+        </div>
+        <div className="min-w-0 overflow-hidden rounded-3xl border border-border bg-card">
+          <div className="flex items-center gap-2 border-border border-b px-4 py-3">
+            {['#e5a69a', '#ecd39a', '#a9d8b3'].map((color) => (
+              <span
+                aria-hidden="true"
+                className="size-2.5 rounded-full"
+                key={color}
+                style={{ background: color }}
+              />
+            ))}
+            <span className="ml-2 truncate font-mono text-[11px] text-muted-foreground">
+              console.passguard / session preview
+            </span>
+          </div>
+          <div className="no-scrollbar flex gap-1 overflow-x-auto border-border border-b px-2 py-2 sm:px-3">
+            {TABS.map((item) => (
+              <button
+                aria-pressed={tab === item.id}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm transition-colors ${tab === item.id ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+                key={item.id}
+                onClick={() => setTab(item.id)}
+                type="button"
+              >
+                <item.icon aria-hidden="true" size={15} />
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <div className="min-h-[18rem] p-4 sm:p-6" key={tab}>
+            <div className="animate-rise">{views[tab]}</div>
+          </div>
+          <p className="border-border border-t px-4 py-3 text-muted-foreground text-xs sm:px-6">
+            Interactive illustration with session data only. No live inspection
+            data or admin access.
+          </p>
+        </div>
       </div>
     </Section>
   );

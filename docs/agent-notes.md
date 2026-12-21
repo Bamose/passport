@@ -305,6 +305,14 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
   result. Scenario copy must match the real mobile result screen labels. Other mockups (decision card, audit chain,
   console) carry an "Example" or "Layout only" badge and a caption. Never add numbers,
   accuracy figures, logos or testimonials to them.
+- SEO lives in `apps/landing/src/lib/seo.ts` (title, description, canonical,
+  Open Graph, Twitter, JSON-LD). Icons, manifest, `og-image.png` (1200x630),
+  `robots.txt` and `sitemap.xml` are static files in `public/`; the console
+  has the same icons plus `robots.txt` Disallow and a noindex meta. Icons are
+  the mobile app icon (`apps/mobile/assets/icon.svg`), rounded for the
+  favicon and square for app icons, rendered with the repo's `sharp`. The
+  `BrandMark` component in landing and web inlines the same SVG.
+  Bump `sitemap.xml` `lastmod` when landing copy changes.
 - `@mesob/ui/components/*` maps to `components/ui/*`, so the package
   `ThemeToggle` is not importable; the landing has its own.
 - Theme toggle label must not depend on `resolvedTheme`: the provider
@@ -413,3 +421,9 @@ settings captions, cancel confirm): all draft.
   minutes after the first deploy (TLS handshake failure until then).
 - New API routes reach the hosted API only after Render redeploys from the
   pushed repo.
+- Landing hero SVG: CSS `transform` on a `<g>` replaces its `transform`
+  attribute, so position with an outer `<g transform>` and animate an inner
+  `<g class>`. Keep animations inside `prefers-reduced-motion:
+  no-preference` instead of `!important` overrides (Biome flags them).
+- Landing dev server binds 127.0.0.1; open `http://127.0.0.1:5700`, not
+  `localhost`, in the preview browser.

@@ -1,4 +1,4 @@
-import { BrandShield } from '@/components/brand-shield';
+import { BrandMark } from '@/components/brand-mark';
 
 export function Brand({ onDark = false }: { onDark?: boolean }) {
   return (
@@ -7,7 +7,7 @@ export function Brand({ onDark = false }: { onDark?: boolean }) {
       className="inline-flex items-center gap-2.5"
       href="#top"
     >
-      <BrandShield />
+      <BrandMark />
       <span
         className={`font-semibold text-base tracking-tight ${onDark ? 'text-ink-foreground' : ''}`}
       >

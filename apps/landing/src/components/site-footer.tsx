@@ -1,20 +1,29 @@
 import { Brand } from '@/components/brand';
+import { CONTAINER } from '@/components/section';
 import { apiDocsUrl, supervisorUrl } from '@/lib/env';
 
-const links = [
+const LINKS = [
   {
     title: 'Product',
     items: [
-      { href: '#flow', label: 'How it works' },
-      { href: '#control', label: 'Officer control' },
-      { href: '#trust', label: 'Privacy' },
-      { href: '#status', label: 'Status' },
+      { href: '#journey', label: 'How it works' },
+      { href: '#demo', label: 'Officer demo' },
+      { href: '#checks', label: 'Inside a check' },
+      { href: '#development', label: 'Development' },
     ],
   },
   {
-    title: 'For teams',
+    title: 'Teams',
     items: [
-      { href: supervisorUrl, label: 'Supervisor console' },
+      { href: '#supervisors', label: 'Supervisor workspace' },
+      { href: '#security', label: 'Security' },
+      { href: '#deployment', label: 'Deployment' },
+    ],
+  },
+  {
+    title: 'Open',
+    items: [
+      { href: supervisorUrl, label: 'Product console' },
       { href: apiDocsUrl, label: 'API reference' },
     ],
   },
@@ -22,23 +31,28 @@ const links = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-border border-t bg-background">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 text-sm sm:px-6 md:grid-cols-[1.6fr_1fr_1fr] lg:px-8">
-        <div className="space-y-4">
+    <footer className="dark bg-ink text-foreground">
+      <div
+        className={`${CONTAINER} grid gap-10 py-14 text-sm sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1fr]`}
+      >
+        <div className="space-y-4 sm:col-span-2 lg:col-span-1">
           <Brand />
           <p className="max-w-sm text-pretty text-muted-foreground">
-            Passport photo checks at the border desk. A prototype built for KAMA
-            Challenge 03. Specimen data only, and the officer always decides.
+            Passport photo and identity checks for the inspection desk. A
+            prototype built for KAMA Challenge 03, tested on specimen passports.
+            The officer always decides.
           </p>
         </div>
-        {links.map((group) => (
+        {LINKS.map((group) => (
           <div key={group.title}>
-            <p className="font-medium">{group.title}</p>
-            <ul className="mt-3 space-y-2">
+            <p className="font-mono text-[11px] text-muted-foreground uppercase tracking-[0.16em]">
+              {group.title}
+            </p>
+            <ul className="mt-4 space-y-2.5">
               {group.items.map((item) => (
                 <li key={item.label}>
                   <a
-                    className="text-muted-foreground hover:text-foreground"
+                    className="text-foreground/85 transition-colors hover:text-mint"
                     href={item.href}
                   >
                     {item.label}
@@ -48,12 +62,6 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
-      </div>
-      <div className="border-border border-t">
-        <p className="mx-auto w-full max-w-6xl px-4 py-5 text-muted-foreground text-xs sm:px-6 lg:px-8">
-          Not affiliated with or endorsed by TOPPAN Security Ethiopia or any
-          government agency.
-        </p>
       </div>
     </footer>
   );

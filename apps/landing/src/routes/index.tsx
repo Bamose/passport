@@ -1,15 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
-import { ControlSection } from './-components/control-section';
+import { ChecksSection } from './-components/checks-section';
 import { CtaSection } from './-components/cta-section';
-import { FlowSection } from './-components/flow-section';
+import { DemoRecordsProvider } from './-components/demo-records';
+import { DemoSection } from './-components/demo-section';
+import { DeploymentSection } from './-components/deployment-section';
 import { HeroSection } from './-components/hero-section';
-import { SpecSection } from './-components/spec-section';
-import { StatusSection } from './-components/status-section';
+import { JourneySection } from './-components/journey-section';
+import { RoadmapSection } from './-components/roadmap-section';
+import { SecuritySection } from './-components/security-section';
 import { SupervisorSection } from './-components/supervisor-section';
-import { ThreatSection } from './-components/threat-section';
-import { TrustSection } from './-components/trust-section';
 
 export const Route = createFileRoute('/')({
   component: HomePage,
@@ -26,15 +27,17 @@ function HomePage() {
       </a>
       <SiteHeader />
       <main id="main">
-        <HeroSection />
-        <ThreatSection />
-        <FlowSection />
-        <ControlSection />
-        <TrustSection />
-        <SpecSection />
-        <SupervisorSection />
-        <StatusSection />
-        <CtaSection />
+        <DemoRecordsProvider>
+          <HeroSection />
+          <JourneySection />
+          <DemoSection />
+          <SupervisorSection />
+          <SecuritySection />
+          <ChecksSection />
+          <RoadmapSection />
+          <DeploymentSection />
+          <CtaSection />
+        </DemoRecordsProvider>
       </main>
       <SiteFooter />
     </div>
