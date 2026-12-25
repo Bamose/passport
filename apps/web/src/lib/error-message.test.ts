@@ -12,3 +12,12 @@ test('reads API error bodies, thrown errors and unknown values', () => {
   assert.equal(errorMessage(''), 'Request failed');
   assert.equal(errorMessage(null), 'Request failed');
 });
+
+test('shows why a request was invalid', () => {
+  const issues = [{ message: 'This PIN is too easy to guess' }];
+  assert.equal(
+    errorMessage({ error: 'Invalid request', issues }),
+    'This PIN is too easy to guess',
+  );
+  assert.equal(errorMessage({ error: 'Bad', issues: [] }), 'Bad');
+});

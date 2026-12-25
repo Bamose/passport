@@ -714,6 +714,238 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/kiosks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List kiosk phones with their lock state */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Kiosk phones, last seen first */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KioskList"];
+                    };
+                };
+                /** @description Database not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kiosks/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report the lock state and receive the console settings
+         * @description For kiosk phones only: the request must be signed with the device key. The PIN hash is sent only while the phone has a different one.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["KioskReport"];
+                };
+            };
+            responses: {
+                /** @description Settings to apply */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KioskOrders"];
+                    };
+                };
+                /** @description Invalid report */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Invalid device signature */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Unsigned request or revoked device */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Database not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/kiosks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Turn the lock on or off, or set a new exit PIN
+         * @description The id is the device id. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateKiosk"];
+                };
+            };
+            responses: {
+                /** @description Updated */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Kiosk"];
+                    };
+                };
+                /** @description Invalid change */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Device revoked */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Database not configured */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/demo-references/lookup": {
         parameters: {
             query?: never;
@@ -1552,6 +1784,49 @@ export interface components {
             label?: string;
             /** @enum {string} */
             status?: "active" | "suspended" | "revoked";
+        };
+        KioskList: {
+            items: components["schemas"]["Kiosk"][];
+        };
+        Kiosk: {
+            /** Format: uuid */
+            deviceId: string;
+            label: string | null;
+            deviceStatus: components["schemas"]["DeviceStatus"];
+            lockEnabled: boolean;
+            /** @enum {string} */
+            lockMode: "locked" | "pinned" | "off";
+            deviceOwner: boolean;
+            escapeCount: number;
+            /** @enum {string} */
+            pinSource: "phone" | "console";
+            pinPending: boolean;
+            pinSetAt: string | null;
+            appVersion: string;
+            lastSeenAt: string;
+        };
+        KioskOrders: {
+            lockEnabled: boolean;
+            pin: {
+                version: number;
+                salt: string;
+                hash: string;
+                iterations: number;
+            } | null;
+        };
+        KioskReport: {
+            /** @enum {string} */
+            lockMode: "locked" | "pinned" | "off";
+            deviceOwner: boolean;
+            escapeCount: number;
+            appliedPinVersion: number;
+            /** @enum {string} */
+            pinSource: "phone" | "console";
+            appVersion: string;
+        };
+        UpdateKiosk: {
+            lockEnabled?: boolean;
+            pin?: string;
         };
         UserList: {
             items: components["schemas"]["User"][];

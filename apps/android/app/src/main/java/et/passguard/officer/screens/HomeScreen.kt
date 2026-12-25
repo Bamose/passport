@@ -37,6 +37,7 @@ fun HomeScreen(model: OfficerModel, activity: MainActivity) {
     val entries by model.app.log.entries.collectAsState()
     val settings by model.app.settings.current.collectAsState()
     val lock by activity.kiosk.current.collectAsState()
+    val lockEnabled by model.app.kioskLink.lockEnabled.collectAsState()
     val pending = entries.count { !it.synced }
     val last = entries.lastOrNull()
     Shell(
@@ -58,7 +59,13 @@ fun HomeScreen(model: OfficerModel, activity: MainActivity) {
                 color = palette.accent,
             )
         }
-        if (lock.mode == LockMode.OFF) {
+        if (!lockEnabled) {
+            Notice(
+                title = t("The console turned the lock off", "ኮንሶሉ መቆለፊያውን አጥፍቷል"),
+                body = t("An admin can turn it on again in the console, under Kiosks.", "አስተዳዳሪ በኮንሶሉ ውስጥ በኪዮስኮች ስር እንደገና ማብራት ይችላል።"),
+                icon = R.drawable.ic_alert,
+            )
+        } else if (lock.mode == LockMode.OFF) {
             Notice(
                 title = t("This phone is not locked", "ይህ ስልክ አልተቆለፈም"),
                 body = t("Lock it again before giving it to an officer.", "ለባለሥልጣን ከመስጠትዎ በፊት እንደገና ይቆልፉት።"),

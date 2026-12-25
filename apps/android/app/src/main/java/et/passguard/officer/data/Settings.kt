@@ -2,6 +2,8 @@ package et.passguard.officer.data
 
 import et.passguard.officer.BuildConfig
 import et.passguard.officer.check.MorphMode
+import et.passguard.officer.kiosk.AdminPin
+import et.passguard.officer.kiosk.KioskLink
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.util.UUID
@@ -50,9 +52,14 @@ class SettingsStore(private val store: Store) {
         if (clean != state.value.apiUrl) {
             store.write("signedRequests", null)
             store.write("apiKey", null)
+            store.write(AdminPin.VERSION, null)
+            store.write(KioskLink.LOCK_ENABLED, null)
         }
         store.write("apiUrl", clean)
-        key?.trim()?.takeIf { it.isNotEmpty() }?.let { store.write("apiKey", it) }
+        key?.trim()?.takeIf { it.isNotEmpty() }?.let {
+            store.write("apiKey", it)
+            store.write("signedRequests", null)
+        }
         load()
     }
 

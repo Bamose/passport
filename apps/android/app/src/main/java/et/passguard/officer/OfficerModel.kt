@@ -63,6 +63,9 @@ class OfficerModel(application: Application) : AndroidViewModel(application) {
         }
         lastDecision = null
         screen = target
+        if (target == Screen.PIN) {
+            app.sync.request()
+        }
     }
 
     fun startCheck() {
@@ -150,6 +153,7 @@ class OfficerModel(application: Application) : AndroidViewModel(application) {
     suspend fun setPin(pin: String) {
         app.pin.set(pin)
         pinSet = true
+        app.sync.request()
     }
 
     suspend fun unlock(pin: String): Boolean {

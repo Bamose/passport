@@ -52,7 +52,8 @@ class Kiosk(private val activity: Activity, private val store: Store, private va
             }
             lock()
         }
-        wasPinned = wasPinned || mode != LockMode.OFF
+        val upgrading = mode == LockMode.PINNED && isOwner()
+        wasPinned = ready() && !released && !upgrading && (wasPinned || mode != LockMode.OFF)
         refresh()
     }
 

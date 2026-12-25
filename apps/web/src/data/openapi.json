@@ -127,6 +127,181 @@
           }
         }
       },
+      "KioskList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Kiosk"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Kiosk": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "deviceStatus": {
+            "$ref": "#/components/schemas/DeviceStatus"
+          },
+          "lockEnabled": {
+            "type": "boolean"
+          },
+          "lockMode": {
+            "type": "string",
+            "enum": [
+              "locked",
+              "pinned",
+              "off"
+            ]
+          },
+          "deviceOwner": {
+            "type": "boolean"
+          },
+          "escapeCount": {
+            "type": "integer"
+          },
+          "pinSource": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "console"
+            ]
+          },
+          "pinPending": {
+            "type": "boolean"
+          },
+          "pinSetAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "appVersion": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deviceId",
+          "label",
+          "deviceStatus",
+          "lockEnabled",
+          "lockMode",
+          "deviceOwner",
+          "escapeCount",
+          "pinSource",
+          "pinPending",
+          "pinSetAt",
+          "appVersion",
+          "lastSeenAt"
+        ]
+      },
+      "KioskOrders": {
+        "type": "object",
+        "properties": {
+          "lockEnabled": {
+            "type": "boolean"
+          },
+          "pin": {
+            "type": "object",
+            "nullable": true,
+            "properties": {
+              "version": {
+                "type": "integer"
+              },
+              "salt": {
+                "type": "string"
+              },
+              "hash": {
+                "type": "string"
+              },
+              "iterations": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "version",
+              "salt",
+              "hash",
+              "iterations"
+            ]
+          }
+        },
+        "required": [
+          "lockEnabled",
+          "pin"
+        ]
+      },
+      "KioskReport": {
+        "type": "object",
+        "properties": {
+          "lockMode": {
+            "type": "string",
+            "enum": [
+              "locked",
+              "pinned",
+              "off"
+            ]
+          },
+          "deviceOwner": {
+            "type": "boolean"
+          },
+          "escapeCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "appliedPinVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "pinSource": {
+            "type": "string",
+            "enum": [
+              "phone",
+              "console"
+            ]
+          },
+          "appVersion": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "lockMode",
+          "deviceOwner",
+          "escapeCount",
+          "appliedPinVersion",
+          "pinSource",
+          "appVersion"
+        ]
+      },
+      "UpdateKiosk": {
+        "type": "object",
+        "properties": {
+          "lockEnabled": {
+            "type": "boolean"
+          },
+          "pin": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        }
+      },
       "UserList": {
         "type": "object",
         "properties": {
@@ -1966,6 +2141,315 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DeviceListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid change",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Device revoked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kiosks": {
+      "get": {
+        "tags": [
+          "Kiosks"
+        ],
+        "summary": "List kiosk phones with their lock state",
+        "responses": {
+          "200": {
+            "description": "Kiosk phones, last seen first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskList"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kiosks/report": {
+      "post": {
+        "tags": [
+          "Kiosks"
+        ],
+        "summary": "Report the lock state and receive the console settings",
+        "description": "For kiosk phones only: the request must be signed with the device key. The PIN hash is sent only while the phone has a different one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KioskReport"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings to apply",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KioskOrders"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid device signature",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Unsigned request or revoked device",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kiosks/{id}": {
+      "patch": {
+        "tags": [
+          "Kiosks"
+        ],
+        "summary": "Turn the lock on or off, or set a new exit PIN",
+        "description": "The id is the device id. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateKiosk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kiosk"
                 }
               }
             }

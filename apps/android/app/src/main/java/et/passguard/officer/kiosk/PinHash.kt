@@ -7,8 +7,8 @@ import javax.crypto.spec.PBEKeySpec
 
 const val PIN_LENGTH = 6
 const val PIN_ITERATIONS = 210_000
-private const val SALT_BYTES = 16
-private const val HASH_BITS = 256
+const val SALT_BYTES = 16
+const val HASH_BITS = 256
 
 class PinHash(val salt: ByteArray, val iterations: Int, val hash: ByteArray) {
     fun matches(pin: String): Boolean = MessageDigest.isEqual(hash, derive(pin, salt, iterations))

@@ -29,14 +29,20 @@ class Api(private val settings: SettingsStore) {
     }
 
     fun submit(record: String, clientId: String) {
-        val signed = settings.current.value.signedRequests
-        var reply = send("/api/checks", record, signed)
+        val reply = sendTimed("/api/checks", record, settings.current.value.signedRequests)
+        check(expect(reply).optString("clientId") == clientId) { "The server confirmed a different record." }
+    }
+
+    fun reportKiosk(report: String): JSONObject = expect(sendTimed("/api/kiosks/report", report, signed = true))
+
+    private fun sendTimed(path: String, body: String, signed: Boolean): Reply {
+        val reply = send(path, body, signed)
         val serverTime = reply.json?.optLong("serverTime") ?: 0
         if (signed && reply.status == 401 && serverTime > 0) {
             clockOffsetMs = serverTime - System.currentTimeMillis()
-            reply = send("/api/checks", record, signed = true)
+            return send(path, body, signed = true)
         }
-        check(expect(reply).optString("clientId") == clientId) { "The server confirmed a different record." }
+        return reply
     }
 
     private fun expect(reply: Reply): JSONObject {

@@ -25,7 +25,8 @@ admin can also change it in the app.
 ## First start
 
 1. Choose the language and allow the camera.
-2. Choose a 6-digit admin PIN. There is no default PIN and no recovery.
+2. Choose a 6-digit admin PIN. There is no default PIN. A lost
+   PIN can only be replaced from the console.
 3. In Admin settings, enter the server access key once. The phone then
    registers its own signing key and deletes the access key.
 
@@ -44,7 +45,17 @@ adb shell dpm set-device-owner et.passguard.officer/.kiosk.KioskAdminReceiver
 ```
 
 Undo it in the app: Admin settings, "Remove device owner". Uninstalling is
-blocked until then. A lost PIN on a device-owner phone means a factory reset.
+blocked until then. A lost PIN on a device-owner phone
+that cannot reach the server means a factory reset.
+
+## Manage kiosks from the console
+
+Console, Kiosks page: see each phone's lock state, set a new exit PIN, or turn
+the lock off and on. The phone must be connected to the server once first.
+
+There is no push or polling. An online phone picks up changes when the app
+opens, a check is saved, or someone opens the PIN screen. A new PIN from the
+console also ends a wrong-PIN wait, so it is the way back in after a lost PIN.
 
 ## Tests on a phone or emulator
 

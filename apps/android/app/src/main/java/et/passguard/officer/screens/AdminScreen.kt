@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 fun AdminScreen(model: OfficerModel, activity: MainActivity) {
     val lock by activity.kiosk.current.collectAsState()
     val settings by model.app.settings.current.collectAsState()
+    val lockEnabled by model.app.kioskLink.lockEnabled.collectAsState()
     val scope = rememberCoroutineScope()
     var changingPin by remember { mutableStateOf(false) }
     if (changingPin) {
@@ -54,7 +55,7 @@ fun AdminScreen(model: OfficerModel, activity: MainActivity) {
             }
         },
     ) {
-        LockCard(lock, activity)
+        LockCard(lock, lockEnabled, activity)
         Card {
             Heading(t("PIN", "ፒን"))
             ActionButton(t("Change admin PIN", "የአስተዳዳሪ ፒን ቀይር"), ButtonKind.OUTLINE) { changingPin = true }
@@ -91,7 +92,7 @@ fun AdminScreen(model: OfficerModel, activity: MainActivity) {
 }
 
 @Composable
-private fun LockCard(lock: KioskState, activity: MainActivity) {
+private fun LockCard(lock: KioskState, enabled: Boolean, activity: MainActivity) {
     var removing by remember { mutableStateOf(false) }
     Card {
         Heading(t("Kiosk lock", "የኪዮስክ መቆለፊያ"))
@@ -105,7 +106,11 @@ private fun LockCard(lock: KioskState, activity: MainActivity) {
                     "Basic lock only. Holding Back and Overview, or swiping up and holding, still leaves the app. Set this phone up as device owner for a full lock.",
                     "መሠረታዊ መቆለፊያ ብቻ። የተመለስ እና የእይታ ቁልፎችን በመያዝ ወይም ወደ ላይ ጠርጎ በመያዝ አሁንም መውጣት ይቻላል። ለሙሉ መቆለፊያ ስልኩን የመሣሪያ ባለቤት አድርገው ያዘጋጁ።",
                 )
-                LockMode.OFF -> t("Not locked right now.", "አሁን አልተቆለፈም።")
+                LockMode.OFF -> if (enabled) {
+                    t("Not locked right now.", "አሁን አልተቆለፈም።")
+                } else {
+                    t("The console turned the lock off", "ኮንሶሉ መቆለፊያውን አጥፍቷል")
+                }
             },
         )
         if (lock.escapes > 0) {

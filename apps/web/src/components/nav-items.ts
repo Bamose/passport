@@ -2,6 +2,7 @@ import {
   IconCertificate,
   IconCpu,
   IconDeviceMobile,
+  IconDeviceMobileCog,
   IconLayoutDashboard,
   IconListCheck,
   IconScale,
@@ -22,6 +23,7 @@ export const NAV_GROUPS = [
     label: 'Manage',
     items: [
       { to: '/devices', label: 'Devices', icon: IconDeviceMobile },
+      { to: '/kiosks', label: 'Kiosks', icon: IconDeviceMobileCog },
       { to: '/users', label: 'Users', icon: IconUsers },
     ],
   },

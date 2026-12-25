@@ -6,6 +6,7 @@ import {
   checkResultsInPhotoCheck,
   checksInPhotoCheck,
   devicesInPhotoCheck,
+  kiosksInPhotoCheck,
   officerDecisionsInPhotoCheck,
 } from '@/db/schema';
 
@@ -27,6 +28,9 @@ export async function cleanupDevice(db: Database, deviceId: string) {
     await tx
       .delete(checksInPhotoCheck)
       .where(eq(checksInPhotoCheck.deviceId, deviceId));
+    await tx
+      .delete(kiosksInPhotoCheck)
+      .where(eq(kiosksInPhotoCheck.deviceId, deviceId));
     await tx
       .delete(devicesInPhotoCheck)
       .where(eq(devicesInPhotoCheck.id, deviceId));

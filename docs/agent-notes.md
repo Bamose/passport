@@ -282,6 +282,26 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
 - API e2e without Docker: PGlite with `@electric-sql/pglite-socket`
   (`maxConnections` above 5) is enough.
 
+### Kiosk management
+
+- `photo_check.kiosks` has one row per phone, created by its first report:
+  what the console wants (`lock_enabled`, PIN hash and `pin_version`) and what
+  the phone last said (`lock_mode`, `escape_count`, `applied_pin_version`).
+- `POST /api/kiosks/report` accepts only signed requests, so the shared
+  `x-api-key` cannot fetch a PIN hash. `GET` and `PATCH` never return it.
+- PIN hashing must match on both sides (PBKDF2-SHA256, 210,000 rounds, 16
+  byte salt). `kiosk-pin.test.ts` and `PinTest.kt` share one test vector.
+- A 6-digit PIN hash can be guessed offline by anyone who can read the
+  table: treat database access as access to the PINs. Until console sign-in
+  exists, anyone with the shared key can also change them.
+- PIN versions are compared with "different", not "newer", so a rebuilt
+  database still works. Changing the server address resets the version.
+- `004-kiosks.sql` must sort before `005-acl.sql`, which sets owner and grants
+  for every table.
+- `stopLockTask` finishes late. Reading the lock state right after it counted
+  false escapes, so `wasPinned` is only kept while the lock is wanted.
+- PGlite handles one connection: run the e2e files one at a time against it.
+
 ### Emulator
 
 - Edit `emulator/resources/Toren1BD.posters` to place a picture in front of

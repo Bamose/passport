@@ -24,6 +24,7 @@ export function createApp() {
   app.use('*', logger());
   app.use('/api/*', corsMiddleware);
   app.post('/api/checks', deviceSignatureMiddleware);
+  app.post('/api/kiosks/report', deviceSignatureMiddleware);
   app.use('/api/*', apiKeyMiddleware);
   app.openAPIRegistry.registerComponent('securitySchemes', 'apiKey', {
     type: 'apiKey',

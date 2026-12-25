@@ -7,6 +7,7 @@ import et.passguard.officer.data.AuditEntry
 import et.passguard.officer.data.AuditLog
 import et.passguard.officer.data.SettingsStore
 import et.passguard.officer.data.uploadBody
+import et.passguard.officer.kiosk.KioskLink
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +26,7 @@ class Sync(
     private val log: AuditLog,
     private val settings: SettingsStore,
     private val api: Api,
+    private val kiosk: KioskLink,
 ) {
     private val requests = Channel<Unit>(Channel.CONFLATED)
     private val state = MutableStateFlow(SyncState())
@@ -47,21 +49,18 @@ class Sync(
 
     fun serverChanged() {
         enrolled = false
+        kiosk.load()
         request()
     }
 
     private suspend fun run() {
-        val pending = log.entries.value.filter { !it.synced }
-        if (pending.isEmpty() && settings.current.value.signedRequests) {
-            state.value = SyncState()
-            return
-        }
         state.value = state.value.copy(running = true)
         retry?.cancel()
         try {
-            check(log.brokenRecord() == null) { "The local record chain is broken." }
             withContext(Dispatchers.IO) { enrolOnce() }
-            pending.forEach { upload(it) }
+            reportKiosk()
+            check(log.brokenRecord() == null) { "The local record chain is broken." }
+            log.entries.value.filter { !it.synced }.forEach { upload(it) }
             retries = 0
             state.value = SyncState()
         } catch (error: CancellationException) {
@@ -80,6 +79,21 @@ class Sync(
             settings.setSignedRequests(true)
         }
         enrolled = true
+    }
+
+    private suspend fun reportKiosk() {
+        val report = kiosk.report()
+        if (report == null || !settings.current.value.signedRequests) {
+            return
+        }
+        try {
+            val newPin = withContext(Dispatchers.IO) { kiosk.apply(api.reportKiosk(report)) }
+            if (newPin) {
+                request()
+            }
+        } catch (_: ApiException) {
+            return
+        }
     }
 
     private suspend fun upload(entry: AuditEntry) {

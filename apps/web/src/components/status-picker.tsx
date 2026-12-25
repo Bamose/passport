@@ -6,6 +6,7 @@ import {
 
 type StatusPickerProps<T extends string> = {
   id: string;
+  label?: string;
   value: T;
   options: readonly { value: T; label: string }[];
   disabled?: boolean;
@@ -14,6 +15,7 @@ type StatusPickerProps<T extends string> = {
 
 export function StatusPicker<T extends string>({
   id,
+  label = 'Status',
   value,
   options,
   disabled,
@@ -21,7 +23,7 @@ export function StatusPicker<T extends string>({
 }: StatusPickerProps<T>) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>Status</Label>
+      <Label htmlFor={id}>{label}</Label>
       <NativeSelect
         disabled={disabled}
         id={id}

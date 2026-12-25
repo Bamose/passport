@@ -1,4 +1,4 @@
-import { pgTable, pgSchema, foreignKey, unique, check, uuid, text, timestamp, jsonb, boolean, index, bigint } from "drizzle-orm/pg-core"
+import { pgTable, pgSchema, foreignKey, unique, check, uuid, text, timestamp, jsonb, boolean, index, bigint, integer } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 export const photoCheck = pgSchema("photo_check");
@@ -65,7 +65,7 @@ export const userRolesInPhotoCheck = photoCheck.table("user_roles", {
 			foreignColumns: [usersInPhotoCheck.id],
 			name: "user_roles_granted_by_fkey"
 		}),
-	unique("user_roles_user_id_role_key").on(table.userId, table.role),
+	unique("user_roles_user_id_role_key").on(table.role, table.userId),
 	check("user_roles_role_check", sql`role = ANY (ARRAY['officer'::text, 'supervisor'::text, 'administrator'::text, 'evaluator'::text])`),
 	check("user_roles_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
 	check("user_roles_check", sql`(revoked_at IS NULL) OR (revoked_at >= granted_at)`),
@@ -110,7 +110,7 @@ export const modelVersionsInPhotoCheck = photoCheck.table("model_versions", {
 			name: "model_versions_approved_by_fkey"
 		}),
 	unique("model_versions_model_name_version_key").on(table.modelName, table.version),
-	unique("model_versions_version_purpose_key").on(table.version, table.purpose),
+	unique("model_versions_version_purpose_key").on(table.purpose, table.version),
 	check("model_versions_purpose_check", sql`purpose = ANY (ARRAY['face_match'::text, 'liveness'::text, 'morph'::text, 'quality'::text])`),
 	check("model_versions_artifact_sha256_check", sql`artifact_sha256 ~ '^[0-9a-f]{64}$'::text`),
 	check("model_versions_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
@@ -320,12 +320,12 @@ export const auditEventsInPhotoCheck = photoCheck.table("audit_events", {
 			name: "audit_events_check_id_fkey"
 		}),
 	unique("audit_events_device_id_sequence_no_key").on(table.deviceId, table.sequenceNo),
-	unique("audit_events_device_id_sequence_no_event_hash_key").on(table.deviceId, table.sequenceNo, table.eventHash),
+	unique("audit_events_device_id_sequence_no_event_hash_key").on(table.deviceId, table.eventHash, table.sequenceNo),
 	unique("audit_events_device_id_event_hash_key").on(table.deviceId, table.eventHash),
-	check("audit_events_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
 	check("audit_events_sequence_no_check", sql`sequence_no > 0`),
 	check("audit_events_previous_hash_check", sql`(previous_hash IS NULL) OR (previous_hash ~ '^[0-9a-f]{64}$'::text)`),
 	check("audit_events_event_hash_check", sql`event_hash ~ '^[0-9a-f]{64}$'::text`),
+	check("audit_events_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
 	check("audit_events_check", sql`((sequence_no = 1) AND (previous_hash IS NULL)) OR ((sequence_no > 1) AND (previous_hash IS NOT NULL))`),
 ]);
 
@@ -353,4 +353,40 @@ export const auditCheckpointsInPhotoCheck = photoCheck.table("audit_checkpoints"
 	unique("audit_checkpoints_device_id_sequence_no_key").on(table.deviceId, table.sequenceNo),
 	check("audit_checkpoints_event_hash_check", sql`event_hash ~ '^[0-9a-f]{64}$'::text`),
 	check("audit_checkpoints_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
+]);
+
+export const kiosksInPhotoCheck = photoCheck.table("kiosks", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	deviceId: uuid("device_id").notNull(),
+	lockEnabled: boolean("lock_enabled").default(true).notNull(),
+	pinVersion: integer("pin_version").default(0).notNull(),
+	pinSalt: text("pin_salt"),
+	pinHash: text("pin_hash"),
+	pinIterations: integer("pin_iterations"),
+	pinSetAt: timestamp("pin_set_at", { withTimezone: true, mode: 'string' }),
+	lockMode: text("lock_mode").notNull(),
+	deviceOwner: boolean("device_owner").notNull(),
+	escapeCount: integer("escape_count").notNull(),
+	appliedPinVersion: integer("applied_pin_version").notNull(),
+	pinSource: text("pin_source").notNull(),
+	appVersion: text("app_version").notNull(),
+	lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	meta: jsonb().default({}).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.deviceId],
+			foreignColumns: [devicesInPhotoCheck.id],
+			name: "kiosks_device_id_fkey"
+		}),
+	unique("kiosks_device_id_key").on(table.deviceId),
+	check("kiosks_pin_version_check", sql`pin_version >= 0`),
+	check("kiosks_pin_iterations_check", sql`pin_iterations >= 210000`),
+	check("kiosks_lock_mode_check", sql`lock_mode = ANY (ARRAY['locked'::text, 'pinned'::text, 'off'::text])`),
+	check("kiosks_escape_count_check", sql`escape_count >= 0`),
+	check("kiosks_applied_pin_version_check", sql`applied_pin_version >= 0`),
+	check("kiosks_pin_source_check", sql`pin_source = ANY (ARRAY['phone'::text, 'console'::text])`),
+	check("kiosks_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
+	check("kiosks_check", sql`((pin_version = 0) AND (num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 0)) OR ((pin_version > 0) AND (num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 4))`),
 ]);

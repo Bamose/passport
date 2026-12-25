@@ -6,7 +6,9 @@ import et.passguard.officer.kiosk.PinLock
 import et.passguard.officer.kiosk.PinLockout
 import et.passguard.officer.kiosk.PinProblem
 import et.passguard.officer.kiosk.PinState
+import et.passguard.officer.kiosk.pinOrder
 import et.passguard.officer.kiosk.pinProblem
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -96,4 +98,29 @@ class PinTest {
         assertEquals(PinProblem.TOO_SIMPLE, pinProblem("987654"))
         assertNull(pinProblem("284917"))
     }
+
+    @Test
+    fun `a PIN set in the console opens the phone`() {
+        val order = pinOrder(orders(iterations = 210_000))
+        assertEquals(3, order?.version)
+        assertTrue(order!!.pin.matches("482915"))
+        assertFalse(order.pin.matches("482916"))
+    }
+
+    @Test
+    fun `missing, weak and broken console PINs are ignored`() {
+        assertNull(pinOrder(JSONObject("""{"lockEnabled":true,"pin":null}""")))
+        assertNull(pinOrder(orders(iterations = 1_000)))
+        assertNull(pinOrder(orders(iterations = 210_000, hash = "AAAA")))
+        assertNull(pinOrder(orders(iterations = 210_000, hash = "not base64")))
+    }
+
+    private fun orders(iterations: Int, hash: String = "oCxuMSXPIS/tLDCNKeBmnFSc43dLJ79+E8wUD+7xOAk=") = JSONObject().put(
+        "pin",
+        JSONObject()
+            .put("version", 3)
+            .put("salt", "BwcHBwcHBwcHBwcHBwcHBw==")
+            .put("hash", hash)
+            .put("iterations", iterations),
+    )
 }

@@ -12,7 +12,9 @@ import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import et.passguard.officer.kiosk.Kiosk
 import et.passguard.officer.screens.App
 import kotlinx.coroutines.Job
@@ -21,7 +23,7 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val model: OfficerModel by viewModels()
-    val kiosk by lazy { Kiosk(this, model.app.store) { model.pinSet } }
+    val kiosk by lazy { Kiosk(this, model.app.store) { model.pinSet && model.app.kioskLink.lockEnabled.value } }
 
     private var settling: Job? = null
 
@@ -32,9 +34,33 @@ class MainActivity : ComponentActivity() {
         if (!BuildConfig.DEBUG) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
+        if (!model.app.storageBroken.value) {
+            followConsole()
+        }
         setContent {
             BackHandler {}
             App(model, this)
+        }
+    }
+
+    private fun followConsole() {
+        val link = model.app.kioskLink
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    kiosk.current.collect { if (link.seen(it)) model.app.sync.request() }
+                }
+                var before = link.lockEnabled.value
+                link.lockEnabled.collect { enabled ->
+                    if (!enabled) {
+                        kiosk.release()
+                    } else if (!before) {
+                        kiosk.relock()
+                        lock()
+                    }
+                    before = enabled
+                }
+            }
         }
     }
 

@@ -16,10 +16,24 @@ class AdminPin(context: Context, private val store: Store) {
 
     val isSet: Boolean get() = store.read(PIN) != null
 
+    val version: Int get() = store.read(VERSION)?.toInt() ?: 0
+
+    val fromConsole: Boolean get() = store.read(SOURCE) == CONSOLE
+
     fun remainingMs(): Long = lockout.remainingMs()
 
     suspend fun set(pin: String) = withContext(Dispatchers.Default) {
-        val made = PinHash.create(pin)
+        save(PinHash.create(pin))
+        store.write(SOURCE, null)
+    }
+
+    fun install(order: PinOrder) {
+        save(order.pin)
+        store.write(SOURCE, CONSOLE)
+        store.write(VERSION, order.version.toString())
+    }
+
+    private fun save(made: PinHash) {
         store.write(PIN, "${encode(made.salt)}:${made.iterations}:${encode(made.hash)}")
         lockout.succeeded()
     }
@@ -45,6 +59,9 @@ class AdminPin(context: Context, private val store: Store) {
 
     companion object {
         private const val PIN = "adminPin"
+        const val VERSION = "pinVersion"
+        private const val SOURCE = "pinSource"
+        private const val CONSOLE = "console"
     }
 }
 

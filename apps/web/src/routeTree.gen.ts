@@ -15,6 +15,7 @@ import { Route as ShellAuditIndexRouteImport } from './routes/_shell/audit/index
 import { Route as ShellChecksIndexRouteImport } from './routes/_shell/checks/index'
 import { Route as ShellDashboardIndexRouteImport } from './routes/_shell/dashboard/index'
 import { Route as ShellDevicesIndexRouteImport } from './routes/_shell/devices/index'
+import { Route as ShellKiosksIndexRouteImport } from './routes/_shell/kiosks/index'
 import { Route as ShellModelsIndexRouteImport } from './routes/_shell/models/index'
 import { Route as ShellPolicyIndexRouteImport } from './routes/_shell/policy/index'
 import { Route as ShellTrustStoreIndexRouteImport } from './routes/_shell/trust-store/index'
@@ -50,6 +51,11 @@ const ShellDevicesIndexRoute = ShellDevicesIndexRouteImport.update({
   path: '/devices/',
   getParentRoute: () => ShellRouteRoute,
 } as any)
+const ShellKiosksIndexRoute = ShellKiosksIndexRouteImport.update({
+  id: '/kiosks/',
+  path: '/kiosks/',
+  getParentRoute: () => ShellRouteRoute,
+} as any)
 const ShellModelsIndexRoute = ShellModelsIndexRouteImport.update({
   id: '/models/',
   path: '/models/',
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/checks/': typeof ShellChecksIndexRoute
   '/dashboard/': typeof ShellDashboardIndexRoute
   '/devices/': typeof ShellDevicesIndexRoute
+  '/kiosks/': typeof ShellKiosksIndexRoute
   '/models/': typeof ShellModelsIndexRoute
   '/policy/': typeof ShellPolicyIndexRoute
   '/trust-store/': typeof ShellTrustStoreIndexRoute
@@ -94,6 +101,7 @@ export interface FileRoutesByTo {
   '/checks': typeof ShellChecksIndexRoute
   '/dashboard': typeof ShellDashboardIndexRoute
   '/devices': typeof ShellDevicesIndexRoute
+  '/kiosks': typeof ShellKiosksIndexRoute
   '/models': typeof ShellModelsIndexRoute
   '/policy': typeof ShellPolicyIndexRoute
   '/trust-store': typeof ShellTrustStoreIndexRoute
@@ -108,6 +116,7 @@ export interface FileRoutesById {
   '/_shell/checks/': typeof ShellChecksIndexRoute
   '/_shell/dashboard/': typeof ShellDashboardIndexRoute
   '/_shell/devices/': typeof ShellDevicesIndexRoute
+  '/_shell/kiosks/': typeof ShellKiosksIndexRoute
   '/_shell/models/': typeof ShellModelsIndexRoute
   '/_shell/policy/': typeof ShellPolicyIndexRoute
   '/_shell/trust-store/': typeof ShellTrustStoreIndexRoute
@@ -122,6 +131,7 @@ export interface FileRouteTypes {
     | '/checks/'
     | '/dashboard/'
     | '/devices/'
+    | '/kiosks/'
     | '/models/'
     | '/policy/'
     | '/trust-store/'
@@ -134,6 +144,7 @@ export interface FileRouteTypes {
     | '/checks'
     | '/dashboard'
     | '/devices'
+    | '/kiosks'
     | '/models'
     | '/policy'
     | '/trust-store'
@@ -147,6 +158,7 @@ export interface FileRouteTypes {
     | '/_shell/checks/'
     | '/_shell/dashboard/'
     | '/_shell/devices/'
+    | '/_shell/kiosks/'
     | '/_shell/models/'
     | '/_shell/policy/'
     | '/_shell/trust-store/'
@@ -203,6 +215,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellDevicesIndexRouteImport
       parentRoute: typeof ShellRouteRoute
     }
+    '/_shell/kiosks/': {
+      id: '/_shell/kiosks/'
+      path: '/kiosks'
+      fullPath: '/kiosks/'
+      preLoaderRoute: typeof ShellKiosksIndexRouteImport
+      parentRoute: typeof ShellRouteRoute
+    }
     '/_shell/models/': {
       id: '/_shell/models/'
       path: '/models'
@@ -246,6 +265,7 @@ interface ShellRouteRouteChildren {
   ShellChecksIndexRoute: typeof ShellChecksIndexRoute
   ShellDashboardIndexRoute: typeof ShellDashboardIndexRoute
   ShellDevicesIndexRoute: typeof ShellDevicesIndexRoute
+  ShellKiosksIndexRoute: typeof ShellKiosksIndexRoute
   ShellModelsIndexRoute: typeof ShellModelsIndexRoute
   ShellPolicyIndexRoute: typeof ShellPolicyIndexRoute
   ShellTrustStoreIndexRoute: typeof ShellTrustStoreIndexRoute
@@ -258,6 +278,7 @@ const ShellRouteRouteChildren: ShellRouteRouteChildren = {
   ShellChecksIndexRoute: ShellChecksIndexRoute,
   ShellDashboardIndexRoute: ShellDashboardIndexRoute,
   ShellDevicesIndexRoute: ShellDevicesIndexRoute,
+  ShellKiosksIndexRoute: ShellKiosksIndexRoute,
   ShellModelsIndexRoute: ShellModelsIndexRoute,
   ShellPolicyIndexRoute: ShellPolicyIndexRoute,
   ShellTrustStoreIndexRoute: ShellTrustStoreIndexRoute,

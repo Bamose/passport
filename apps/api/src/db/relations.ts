@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm/relations";
-import { usersInPhotoCheck, trustStoreVersionsInPhotoCheck, userRolesInPhotoCheck, devicesInPhotoCheck, modelVersionsInPhotoCheck, policyVersionsInPhotoCheck, checksInPhotoCheck, specimensInPhotoCheck, checkResultsInPhotoCheck, officerDecisionsInPhotoCheck, auditEventsInPhotoCheck, auditCheckpointsInPhotoCheck } from "./schema";
+import { usersInPhotoCheck, trustStoreVersionsInPhotoCheck, userRolesInPhotoCheck, devicesInPhotoCheck, modelVersionsInPhotoCheck, policyVersionsInPhotoCheck, checksInPhotoCheck, specimensInPhotoCheck, checkResultsInPhotoCheck, officerDecisionsInPhotoCheck, auditEventsInPhotoCheck, auditCheckpointsInPhotoCheck, kiosksInPhotoCheck } from "./schema";
 
 export const trustStoreVersionsInPhotoCheckRelations = relations(trustStoreVersionsInPhotoCheck, ({one, many}) => ({
 	usersInPhotoCheck: one(usersInPhotoCheck, {
@@ -46,6 +46,7 @@ export const devicesInPhotoCheckRelations = relations(devicesInPhotoCheck, ({one
 	checksInPhotoChecks: many(checksInPhotoCheck),
 	auditEventsInPhotoChecks: many(auditEventsInPhotoCheck),
 	auditCheckpointsInPhotoChecks: many(auditCheckpointsInPhotoCheck),
+	kiosksInPhotoChecks: many(kiosksInPhotoCheck),
 }));
 
 export const modelVersionsInPhotoCheckRelations = relations(modelVersionsInPhotoCheck, ({one, many}) => ({
@@ -140,5 +141,12 @@ export const auditCheckpointsInPhotoCheckRelations = relations(auditCheckpointsI
 	auditEventsInPhotoCheck: one(auditEventsInPhotoCheck, {
 		fields: [auditCheckpointsInPhotoCheck.deviceId],
 		references: [auditEventsInPhotoCheck.deviceId]
+	}),
+}));
+
+export const kiosksInPhotoCheckRelations = relations(kiosksInPhotoCheck, ({one}) => ({
+	devicesInPhotoCheck: one(devicesInPhotoCheck, {
+		fields: [kiosksInPhotoCheck.deviceId],
+		references: [devicesInPhotoCheck.id]
 	}),
 }));
