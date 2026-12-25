@@ -6,8 +6,8 @@ import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.os.UserManager
-import et.passguard.officer.MainActivity
 import et.passguard.officer.data.Store
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +18,7 @@ data class KioskState(val mode: LockMode, val deviceOwner: Boolean, val escapes:
 
 class Kiosk(private val activity: Activity, private val store: Store, private val ready: () -> Boolean) {
     private val admin = ComponentName(activity, KioskAdminReceiver::class.java)
+    private val homeAlias = ComponentName(activity, "et.passguard.officer.KioskHome")
     private val policy = activity.getSystemService(DevicePolicyManager::class.java)
     private val tasks = activity.getSystemService(ActivityManager::class.java)
     private val state = MutableStateFlow(KioskState(LockMode.OFF, isOwner(), escapes()))
@@ -70,15 +71,20 @@ class Kiosk(private val activity: Activity, private val store: Store, private va
         policy.setLockTaskFeatures(admin, DevicePolicyManager.LOCK_TASK_FEATURE_NONE)
         policy.addUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT)
         policy.setKeyguardDisabled(admin, true)
+        setHome(PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
         val home = IntentFilter(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_HOME)
             addCategory(Intent.CATEGORY_DEFAULT)
         }
-        policy.addPersistentPreferredActivity(admin, home, ComponentName(activity, MainActivity::class.java))
+        policy.addPersistentPreferredActivity(admin, home, homeAlias)
     }
+
+    private fun setHome(state: Int) =
+        activity.packageManager.setComponentEnabledSetting(homeAlias, state, PackageManager.DONT_KILL_APP)
 
     private fun clearOwnerPolicy() {
         policy.clearPackagePersistentPreferredActivities(admin, activity.packageName)
+        setHome(PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
         policy.clearUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT)
         policy.setKeyguardDisabled(admin, false)
         policy.setLockTaskPackages(admin, emptyArray())

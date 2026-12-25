@@ -261,6 +261,9 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
   for up to 30 seconds after asking.
 - If the app becomes device owner while pinned, it must stop and restart
   lock task to move from basic to full lock.
+- The HOME intent filter sits on the `.KioskHome` alias, enabled only while
+  the full lock is applied. On `MainActivity` itself the app kept the Home
+  role after device owner was removed, so leaving reopened the app.
 - Clearing app data in basic mode also clears the PIN. Only device owner
   mode prevents that.
 - `FLAG_SECURE` is on in release only, so debug builds allow screenshots.
