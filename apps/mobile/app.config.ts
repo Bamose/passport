@@ -64,7 +64,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       package: dynamic.id,
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#047857',
+        backgroundColor: '#053b2d',
       },
       permissions: ['android.permission.CAMERA', 'android.permission.NFC'],
     },

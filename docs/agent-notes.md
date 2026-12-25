@@ -368,6 +368,8 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
   the mobile app icon (`apps/mobile/assets/icon.svg`), rounded for the
   favicon and square for app icons, rendered with the repo's `sharp`. The
   `BrandMark` component in landing and web inlines the same SVG.
+  The shape source is `ic_launcher_foreground.xml` in `apps/android`; change
+  the mark in all four apps and on `og-image.png` together.
   Bump `sitemap.xml` `lastmod` when landing copy changes.
 - `@mesob/ui/components/*` maps to `components/ui/*`, so the package
   `ThemeToggle` is not importable; the landing has its own.
