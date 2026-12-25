@@ -234,6 +234,59 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
 - After adding a dependency, restart `pnpm dev:web`: Vite re-optimises deps
   and the open page can load two React copies (`useContext` of null).
 
+## Android officer app (`apps/android`)
+
+- `check/Evaluate.kt` and `check/Reasons.kt` mirror `packages/contracts`
+  (`verdict.ts`, `reason-codes.ts`). The API recomputes the verdict and
+  rejects a mismatch, so change both sides together.
+- `unverifiable` signature: the chip was read but its signature could not be
+  checked (unknown algorithm, unreadable SOD). Amber, no trust anchor, face
+  legs still compared. The API stores it as `chip_signature_status =
+  not_checked` with `chip_read_status = read`, so no SQL change.
+- PSS parameters come from the SOD. The Expo module still hardcodes SHA-256
+  and reports exceptions as "failed".
+- Active Authentication is verified in our code. Chip Authentication runs
+  last, because it replaces the secure channel; a failure there means "not
+  checked", never "failed".
+- BouncyCastle sits at provider position 1. Keystore keys still work because
+  the provider is chosen when the key is given.
+- ONNX Runtime 1.32 starts telemetry through a ContentProvider. The manifest
+  removes it, and also the ML Kit datatransport services ("Transport backend
+  'cct' is not registered" in logcat is expected).
+- ML Kit often drops the trailing `<` of MRZ line 1, so a short name line is
+  accepted. Line 2 carries the check digits and stays strict.
+- ML Kit reports about -18 degrees pitch for a normal frontal portrait, so
+  the up-down limit is 22 degrees and the left-right limit 15.
+- The pinning dialog gives no focus event. `MainActivity.lock()` rechecks
+  for up to 30 seconds after asking.
+- If the app becomes device owner while pinned, it must stop and restart
+  lock task to move from basic to full lock.
+- Clearing app data in basic mode also clears the PIN. Only device owner
+  mode prevents that.
+- `FLAG_SECURE` is on in release only, so debug builds allow screenshots.
+
+### Signed device requests
+
+- `POST /api/devices` with `publicKey` (P-256 SPKI, base64) keeps the first
+  key in `devices.meta`; another key gets 409. After that the device's
+  checks need `x-device-id`, `x-device-time` and `x-device-signature`:
+  ECDSA over `POST\n/api/checks\n<time ms>\n<sha256 hex of body>`, five
+  minute window. A stale time returns 401 with `serverTime`.
+- A valid signature replaces `x-api-key` for that route only. Devices
+  without a key (Expo app) keep using `x-api-key`.
+- The app works with an API that lacks this: it keeps sending the access
+  key, and `unverifiable` records are refused until the API is redeployed.
+- API e2e without Docker: PGlite with `@electric-sql/pglite-socket`
+  (`maxConnections` above 5) is enough.
+
+### Emulator
+
+- Edit `emulator/resources/Toren1BD.posters` to place a picture in front of
+  the virtual back camera; swap it live with
+  `adb emu virtualscene-image wall <png>`.
+- `-gpu host` is needed. Software graphics use eight cores and make the
+  camera unusable. The emulator has no NFC.
+
 ## Mobile UI
 
 - Flat design: no shadows or elevation. `global.css` already sets

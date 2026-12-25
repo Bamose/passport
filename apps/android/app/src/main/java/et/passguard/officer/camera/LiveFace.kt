@@ -84,7 +84,7 @@ class LiveFace(
     }
 
     private fun lookStraight(image: ImageProxy, face: Face): LiveHint {
-        if (abs(face.headEulerAngleY) > MAX_ANGLE || abs(face.headEulerAngleX) > MAX_ANGLE) {
+        if (abs(face.headEulerAngleY) > MAX_YAW || abs(face.headEulerAngleX) > MAX_PITCH) {
             steady = 0
             return LiveHint.STRAIGHT
         }
@@ -137,7 +137,8 @@ class LiveFace(
         private const val SEEN_FACE = 0.2f
         private const val MIN_FACE = 0.3f
         private const val MAX_FACE = 0.85f
-        private const val MAX_ANGLE = 15f
+        private const val MAX_YAW = 15f
+        private const val MAX_PITCH = 22f
         private const val TURN_FROM = 12f
         private const val TURN_TO = 35f
         private const val STEADY_FRAMES = 3

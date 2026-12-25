@@ -16,8 +16,13 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,7 +60,7 @@ fun Shell(
                     if (step != null) Progress(step)
                 }
                 if (onCancel != null) {
-                    IconAction(R.drawable.ic_x, t("Cancel check", "ምርመራውን ሰርዝ"), onClick = onCancel)
+                    CancelAction(onCancel)
                 }
             }
             val body = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 20.dp)
@@ -97,3 +102,33 @@ private fun Progress(step: Int) {
         }
     }
 }
+
+@Composable
+private fun CancelAction(onCancel: () -> Unit) {
+    var asking by remember { mutableStateOf(false) }
+    IconAction(R.drawable.ic_x, t("Cancel check", "ምርመራውን ሰርዝ")) { asking = true }
+    if (asking) {
+        Confirm(
+            title = t("Cancel this check?", "ይህን ምርመራ ይሰርዙ?"),
+            body = t(
+                "Nothing is saved. Photos from this check are deleted.",
+                "ምንም አይቀመጥም። የዚህ ምርመራ ፎቶዎች ይሰረዛሉ።",
+            ),
+            yes = t("Cancel check", "ምርመራውን ሰርዝ"),
+            no = t("Keep going", "ቀጥል"),
+            onNo = { asking = false },
+            onYes = onCancel,
+        )
+    }
+}
+
+@Composable
+fun Confirm(title: String, body: String, yes: String, no: String, onNo: () -> Unit, onYes: () -> Unit) = AlertDialog(
+    onDismissRequest = onNo,
+    title = { Text(title) },
+    text = { Body(body) },
+    containerColor = palette.surface,
+    tonalElevation = 0.dp,
+    confirmButton = { ActionButton(yes, ButtonKind.DANGER, onClick = onYes) },
+    dismissButton = { ActionButton(no, ButtonKind.GHOST, onClick = onNo) },
+)

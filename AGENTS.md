@@ -37,6 +37,7 @@
 | Layer | Tech |
 | --- | --- |
 | Mobile | Expo 54, expo-router, HeroUI Native, Uniwind (Tailwind v4), React Query |
+| Android officer app | `apps/android`: Kotlin, Compose, CameraX, ML Kit, JMRTD, ONNX Runtime |
 | NFC chip | Local Expo module in Kotlin with JMRTD |
 | Web / landing | Vite, TanStack Router/Start, React 19, Tailwind v4, `@mesob/ui` |
 | Backend | Hono, `@hono/zod-openapi`, Scalar docs, Drizzle ORM on Node |
@@ -69,6 +70,8 @@ apps/
 │   ├── data/               # openapi.json + openapi.d.ts (generated)
 │   └── routes/             # __root.tsx, index.tsx, _shell/route.tsx,
 │                           # _shell/<page>/index.tsx + -components/
+├── android/app/src/     # Kotlin: camera/ check/ chip/ data/ face/ kiosk/
+│                       # mrz/ net/ screens/ ui/
 ├── landing/src/
 │   ├── components/ lib/ styles/
 │   └── routes/             # __root.tsx, index.tsx, -components/
@@ -153,6 +156,7 @@ pnpm db:seed        # demo users, policy, trust store, mock model versions
 pnpm gen:api        # OpenAPI types for web (API running, or OPENAPI_IN_PROCESS=1)
 pnpm deploy:proxy   # deploy apps/api-worker (proxy + keep-awake)
 pnpm exec biome check --write <paths>   # after every change, touched files
+cd apps/android && ./gradlew testDebugUnitTest assembleDebug
 pnpm lint           # full Biome check
 pnpm format         # Biome fix + format; lefthook runs it on staged files
 pnpm check-types    # all packages

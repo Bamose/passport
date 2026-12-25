@@ -12,12 +12,18 @@ import androidx.activity.viewModels
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
 import et.passguard.officer.kiosk.Kiosk
 import et.passguard.officer.screens.App
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val model: OfficerModel by viewModels()
     val kiosk by lazy { Kiosk(this, model.app.store) { model.pinSet } }
+
+    private var settling: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,11 +70,22 @@ class MainActivity : ComponentActivity() {
     override fun onUserInteraction() {
         super.onUserInteraction()
         model.touched()
+        lock()
     }
 
     fun lock() {
-        if (!model.app.storageBroken.value) {
-            kiosk.enforce()
+        if (model.app.storageBroken.value) {
+            return
+        }
+        kiosk.enforce()
+        if (kiosk.waiting && settling?.isActive != true) {
+            settling = lifecycleScope.launch {
+                repeat(SETTLE_CHECKS) {
+                    delay(SETTLE_MS)
+                    kiosk.enforce()
+                    if (!kiosk.waiting) return@launch
+                }
+            }
         }
     }
 
@@ -80,5 +97,10 @@ class MainActivity : ComponentActivity() {
         kiosk.release()
         model.closeAdmin()
         startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    companion object {
+        private const val SETTLE_MS = 500L
+        private const val SETTLE_CHECKS = 60
     }
 }

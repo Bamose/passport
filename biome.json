@@ -6,6 +6,8 @@
       "**",
       "!**/node_modules",
       "!**/dist",
+      "!apps/android/**/build",
+      "!apps/android/**/assets",
       "!**/.expo",
       "!**/.tanstack",
       "!**/.output",

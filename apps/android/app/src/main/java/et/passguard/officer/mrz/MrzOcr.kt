@@ -2,6 +2,7 @@ package et.passguard.officer.mrz
 
 private const val LINE = 44
 private const val MAX_VARIANTS = 64
+private val SHORT_NAME_LINE = Regex("^P[A-Z<][A-Z]{3}[A-Z<]*<<[A-Z]")
 
 private val TO_DIGIT = mapOf(
     'O' to '0', 'Q' to '0', 'D' to '0', 'I' to '1', 'L' to '1',
@@ -59,7 +60,7 @@ private fun fixLine2(line: String) =
 private fun candidateLines(text: String): List<String> = text.lines()
     .map(::normalizeLine)
     .flatMap { if (it.length >= LINE * 2 - 4) listOf(it.take(LINE), it.substring(LINE)) else listOf(it) }
-    .filter { it.length >= LINE - 4 && it.contains('<') }
+    .filter { it.contains('<') && (it.length >= LINE - 4 || SHORT_NAME_LINE.containsMatchIn(it)) }
 
 fun extractMrz(text: String): String? {
     val lines = candidateLines(text)
@@ -67,7 +68,7 @@ fun extractMrz(text: String): String? {
     if (start < 0 || start + 1 >= lines.size) {
         return null
     }
-    val line1 = fit(lines[start]) ?: return null
+    val line1 = lines[start].take(LINE).padEnd(LINE, '<')
     val line2 = fit(lines[start + 1]) ?: return null
     return fixLine1(line1) + "\n" + fixLine2(line2)
 }

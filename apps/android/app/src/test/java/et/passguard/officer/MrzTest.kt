@@ -82,4 +82,14 @@ class MrzTest {
             invalidFields(MrzKey("", "901315", "300332", "E1")),
         )
     }
+
+    @Test
+    fun `a name line without its trailing fillers is still read`() {
+        val text = "SPECIMEN PASSPORT\nERIKSSON\nP<UTOERIKSSON<<ANNA<MARIA<\nL898902C36UTO74O8122F1204159ZE184226B<<<<<10"
+        val mrz = parseTd3(extractMrz(text)!!)!!
+        assertTrue(mrz.valid)
+        assertEquals("ERIKSSON", mrz.surname)
+        assertEquals("UTO", mrz.key.issuingState)
+        assertEquals("740812", mrz.key.dateOfBirth)
+    }
 }

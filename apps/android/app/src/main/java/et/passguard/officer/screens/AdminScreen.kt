@@ -1,7 +1,5 @@
 package et.passguard.officer.screens
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +21,7 @@ import et.passguard.officer.ui.ButtonKind
 import et.passguard.officer.ui.Caption
 import et.passguard.officer.ui.Card
 import et.passguard.officer.ui.Choice
+import et.passguard.officer.ui.Confirm
 import et.passguard.officer.ui.Heading
 import et.passguard.officer.ui.InfoRow
 import et.passguard.officer.ui.Notice
@@ -111,7 +110,7 @@ private fun LockCard(lock: KioskState, activity: MainActivity) {
         )
         if (lock.escapes > 0) {
             Notice(
-                t("Left without the PIN ${lock.escapes} times", "ያለ ፒን ${lock.escapes} ጊዜ ተወጥቷል"),
+                t("Times left without the PIN: ${lock.escapes}", "ያለ ፒን የተወጣበት ብዛት፦ ${lock.escapes}"),
                 icon = R.drawable.ic_alert,
             )
             ActionButton(t("Clear this count", "ቆጠራውን አጥፋ"), ButtonKind.GHOST) { activity.kiosk.clearEscapes() }
@@ -123,24 +122,19 @@ private fun LockCard(lock: KioskState, activity: MainActivity) {
         }
     }
     if (removing) {
-        AlertDialog(
-            onDismissRequest = { removing = false },
-            title = { Text(t("Remove device owner?", "የመሣሪያ ባለቤትነትን ያስወግዱ?")) },
-            text = {
-                Text(
-                    t(
-                        "The full lock stops working. Setting it up again needs a computer.",
-                        "ሙሉ መቆለፊያው መሥራት ያቆማል። እንደገና ለማዘጋጀት ኮምፒውተር ያስፈልጋል።",
-                    ),
-                )
+        Confirm(
+            title = t("Remove device owner?", "የመሣሪያ ባለቤትነትን ያስወግዱ?"),
+            body = t(
+                "The full lock stops working. Setting it up again needs a computer.",
+                "ሙሉ መቆለፊያው መሥራት ያቆማል። እንደገና ለማዘጋጀት ኮምፒውተር ያስፈልጋል።",
+            ),
+            yes = t("Remove", "አስወግድ"),
+            no = t("Keep", "አቆይ"),
+            onNo = { removing = false },
+            onYes = {
+                removing = false
+                activity.kiosk.removeDeviceOwner()
             },
-            confirmButton = {
-                ActionButton(t("Remove", "አስወግድ"), ButtonKind.DANGER) {
-                    removing = false
-                    activity.kiosk.removeDeviceOwner()
-                }
-            },
-            dismissButton = { ActionButton(t("Keep", "አቆይ"), ButtonKind.GHOST) { removing = false } },
         )
     }
 }

@@ -40,7 +40,7 @@ fun HistoryScreen(model: OfficerModel) {
     Shell(
         title = t("History", "ታሪክ"),
         subtitle = t(
-            "${entries.size} checks on this phone, $pending waiting to sync. No photos are kept.",
+            "Checks on this phone: ${entries.size}. Waiting to sync: $pending. No photos are kept.",
             "በዚህ ስልክ ${entries.size} ምርመራዎች፣ $pending ለማመሳሰል በመጠባበቅ ላይ። ፎቶዎች አይቀመጡም።",
         ),
         onBack = { model.go(Screen.HOME) },

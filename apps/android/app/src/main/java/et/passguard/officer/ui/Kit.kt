@@ -123,7 +123,7 @@ fun Notice(title: String, body: String? = null, @DrawableRes icon: Int, color: C
 fun InfoRow(label: String, value: String) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxWidth()) {
         Caption(label, modifier = Modifier.weight(1f))
-        Text(value, color = palette.foreground, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1.4f))
+        Text(value, color = palette.foreground, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1.4f))
     }
 }
 

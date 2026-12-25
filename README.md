@@ -19,6 +19,7 @@ Research and strategy live in [`reports/`](reports/) and
 | --- | --- | --- |
 | `apps/mobile` | Officer app | Expo 54, expo-router, HeroUI Native, Uniwind (Tailwind v4), React Query |
 | `apps/mobile/modules/passport-reader` | NFC chip reader (Android) | Local Expo module in Kotlin with JMRTD |
+| `apps/android` | Native officer app with kiosk lock ([README](apps/android/README.md)) | Kotlin, Jetpack Compose, CameraX, ML Kit, JMRTD, ONNX Runtime |
 | `apps/api` | Face scoring + audit log API | Hono, `@hono/zod-openapi`, Scalar docs, Drizzle, PostgreSQL |
 | `apps/api-worker` | Cloudflare Worker: custom domain proxy to the hosted API | Wrangler |
 | `apps/web` | Supervisor console | TanStack Start, Vite, Tailwind v4, `@mesob/ui`, React Query |

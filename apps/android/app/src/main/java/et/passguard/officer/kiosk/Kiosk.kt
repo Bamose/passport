@@ -26,6 +26,7 @@ class Kiosk(private val activity: Activity, private val store: Store, private va
     private var asked = false
 
     val current: StateFlow<KioskState> = state
+    val waiting: Boolean get() = asked && !released && state.value.mode == LockMode.OFF
 
     private fun isOwner() = policy.isDeviceOwnerApp(activity.packageName)
 
@@ -37,6 +38,10 @@ class Kiosk(private val activity: Activity, private val store: Store, private va
     }
 
     fun enforce() {
+        if (mode() == LockMode.PINNED && isOwner()) {
+            wasPinned = false
+            runCatching { activity.stopLockTask() }
+        }
         val mode = mode()
         if (mode == LockMode.OFF && ready() && !released) {
             if (wasPinned) {
