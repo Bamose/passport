@@ -11,6 +11,7 @@ export const apiKeyMiddleware = createMiddleware<AppContext>(
   async (c, next) => {
     if (
       env.apiKey &&
+      !c.get('signedDeviceId') &&
       !isOpen(c.req.method, c.req.path) &&
       !keyMatches(c.req.header(API_KEY_HEADER), env.apiKey)
     ) {

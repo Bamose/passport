@@ -6,6 +6,7 @@ import { faceScoresSchema } from './verify';
 export const chipSignatureStatusSchema = z.enum([
   'verified',
   'signed-unanchored',
+  'unverifiable',
   'failed',
   'not-read',
 ]);

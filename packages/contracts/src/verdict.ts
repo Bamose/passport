@@ -56,6 +56,7 @@ function signatureLight(signature: ChipSignatureStatus): Light {
     case 'verified':
       return 'green';
     case 'signed-unanchored':
+    case 'unverifiable':
       return 'amber';
     case 'failed':
       return 'red';
@@ -99,6 +100,7 @@ function matchLight(leg: MatchLeg, reasons: ReasonCode[]): Light {
 const signatureReasons: Partial<Record<ChipSignatureStatus, ReasonCode>> = {
   verified: 'CHIP_SIGNATURE_VERIFIED',
   'signed-unanchored': 'CHIP_SIGNED_UNANCHORED',
+  unverifiable: 'CHIP_SIGNATURE_UNVERIFIABLE',
   failed: 'CHIP_SIGNATURE_FAILED',
 };
 
@@ -174,8 +176,7 @@ export function evaluateCheck({
 }: EvaluateInput): Evaluation {
   const reasons: ReasonCode[] = [];
   const trustAnchor = trustAnchorFor(signature);
-  const chipUsable =
-    signature === 'verified' || signature === 'signed-unanchored';
+  const chipUsable = signature !== 'failed' && signature !== 'not-read';
   const signatureReason = signatureReasons[signature];
 
   if (signatureReason) {
@@ -201,7 +202,7 @@ export function evaluateCheck({
     reasons,
   );
 
-  if (!chipUsable) {
+  if (trustAnchor === 'none') {
     reasons.push('NO_TRUSTED_REFERENCE');
   }
   if (scores.liveness !== null && scores.liveness < thresholds.liveness) {

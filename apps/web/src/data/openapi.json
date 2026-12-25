@@ -866,6 +866,7 @@
                     "enum": [
                       "verified",
                       "signed-unanchored",
+                      "unverifiable",
                       "failed",
                       "not-read"
                     ]
@@ -1725,7 +1726,7 @@
           "Demonstration"
         ],
         "summary": "Enrol a demonstration device",
-        "description": "Demonstration only: self-enrolment without approval. Returns 403 in production.",
+        "description": "Demonstration only: self-enrolment without approval. Returns 403 in production. A publicKey (P-256, SPKI, base64) is kept from the first request that sends one; later checks from that device must be signed with it.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1736,6 +1737,10 @@
                   "deviceId": {
                     "type": "string",
                     "format": "uuid"
+                  },
+                  "publicKey": {
+                    "type": "string",
+                    "maxLength": 200
                   }
                 },
                 "required": [
@@ -1771,6 +1776,9 @@
                       "enum": [
                         true
                       ]
+                    },
+                    "signedRequests": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -1782,8 +1790,56 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid public key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
           "403": {
             "description": "Disabled in production",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "issues": {
+                      "type": "array",
+                      "items": {
+                        "nullable": true
+                      }
+                    }
+                  },
+                  "required": [
+                    "error"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Device already has a different key",
             "content": {
               "application/json": {
                 "schema": {

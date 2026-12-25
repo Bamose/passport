@@ -1,0 +1,121 @@
+package et.passguard.officer.kiosk
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.UserManager
+import et.passguard.officer.MainActivity
+import et.passguard.officer.data.Store
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+enum class LockMode { LOCKED, PINNED, OFF }
+
+data class KioskState(val mode: LockMode, val deviceOwner: Boolean, val escapes: Int)
+
+class Kiosk(private val activity: Activity, private val store: Store, private val ready: () -> Boolean) {
+    private val admin = ComponentName(activity, KioskAdminReceiver::class.java)
+    private val policy = activity.getSystemService(DevicePolicyManager::class.java)
+    private val tasks = activity.getSystemService(ActivityManager::class.java)
+    private val state = MutableStateFlow(KioskState(LockMode.OFF, isOwner(), escapes()))
+    private var released = false
+    private var wasPinned = false
+    private var asked = false
+
+    val current: StateFlow<KioskState> = state
+
+    private fun isOwner() = policy.isDeviceOwnerApp(activity.packageName)
+
+    private fun escapes() = store.read("escapes")?.toInt() ?: 0
+
+    fun onStart() {
+        released = false
+        asked = false
+    }
+
+    fun enforce() {
+        val mode = mode()
+        if (mode == LockMode.OFF && ready() && !released) {
+            if (wasPinned) {
+                wasPinned = false
+                asked = false
+                store.write("escapes", (escapes() + 1).toString())
+            }
+            lock()
+        }
+        wasPinned = wasPinned || mode != LockMode.OFF
+        refresh()
+    }
+
+    private fun lock() {
+        if (isOwner()) {
+            applyOwnerPolicy()
+            runCatching { activity.startLockTask() }
+        } else if (!asked && activity.hasWindowFocus()) {
+            asked = true
+            runCatching { activity.startLockTask() }
+        }
+    }
+
+    private fun applyOwnerPolicy() {
+        policy.setLockTaskPackages(admin, arrayOf(activity.packageName))
+        policy.setLockTaskFeatures(admin, DevicePolicyManager.LOCK_TASK_FEATURE_NONE)
+        policy.addUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT)
+        policy.setKeyguardDisabled(admin, true)
+        val home = IntentFilter(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            addCategory(Intent.CATEGORY_DEFAULT)
+        }
+        policy.addPersistentPreferredActivity(admin, home, ComponentName(activity, MainActivity::class.java))
+    }
+
+    private fun clearOwnerPolicy() {
+        policy.clearPackagePersistentPreferredActivities(admin, activity.packageName)
+        policy.clearUserRestriction(admin, UserManager.DISALLOW_SAFE_BOOT)
+        policy.setKeyguardDisabled(admin, false)
+        policy.setLockTaskPackages(admin, emptyArray())
+    }
+
+    fun release() {
+        released = true
+        wasPinned = false
+        runCatching { activity.stopLockTask() }
+        if (isOwner()) {
+            clearOwnerPolicy()
+        }
+        refresh()
+    }
+
+    @Suppress("DEPRECATION")
+    fun removeDeviceOwner() {
+        release()
+        if (isOwner()) {
+            policy.clearDeviceOwnerApp(activity.packageName)
+        }
+        refresh()
+    }
+
+    fun relock() {
+        released = false
+        asked = false
+        enforce()
+    }
+
+    fun clearEscapes() {
+        store.write("escapes", null)
+        refresh()
+    }
+
+    private fun mode() = when (tasks.lockTaskModeState) {
+        ActivityManager.LOCK_TASK_MODE_LOCKED -> LockMode.LOCKED
+        ActivityManager.LOCK_TASK_MODE_PINNED -> LockMode.PINNED
+        else -> LockMode.OFF
+    }
+
+    private fun refresh() {
+        state.value = KioskState(mode(), isOwner(), escapes())
+    }
+}

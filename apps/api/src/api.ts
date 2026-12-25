@@ -3,6 +3,7 @@ import { logger } from 'hono/logger';
 import { API_KEY_HEADER } from '@/lib/api-key';
 import { apiKeyMiddleware } from '@/middlewares/api-key-middleware';
 import { corsMiddleware } from '@/middlewares/cors-middleware';
+import { deviceSignatureMiddleware } from '@/middlewares/device-signature-middleware';
 import routes from '@/routes';
 import type { AppContext } from '@/types/context';
 import { openApiConfig } from './docs/openapi-config';
@@ -22,6 +23,7 @@ export function createApp() {
 
   app.use('*', logger());
   app.use('/api/*', corsMiddleware);
+  app.post('/api/checks', deviceSignatureMiddleware);
   app.use('/api/*', apiKeyMiddleware);
   app.openAPIRegistry.registerComponent('securitySchemes', 'apiKey', {
     type: 'apiKey',

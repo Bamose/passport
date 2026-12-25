@@ -1,4 +1,5 @@
 import type { RouteHandler } from '@hono/zod-openapi';
+import { getDevice } from '@/routes/shared/get-device';
 import type { AppContext } from '@/types/context';
 import type { createCheckRoute } from '../checks.route';
 import { sha256Json } from '../lib/canonical-json';
@@ -6,7 +7,6 @@ import { isUniqueViolation } from '../lib/is-unique-violation';
 import { createCheck } from '../orm/create-check';
 import { findCheckByClientId } from '../orm/find-check-by-client-id';
 import { findCheckReferences } from '../orm/find-check-references';
-import { isDeviceActive } from '../orm/is-device-active';
 
 const CONFLICT = 'Client ID or audit sequence already used; retry later';
 
@@ -16,11 +16,15 @@ export const createCheckHandler: RouteHandler<
 > = async (c) => {
   const record = c.req.valid('json');
   const requestSha256 = sha256Json(record);
-  const [existing, deviceActive, refs] = await Promise.all([
+  const signedBy = c.get('signedDeviceId');
+  const [existing, device, refs] = await Promise.all([
     findCheckByClientId(record.clientId),
-    isDeviceActive(record.deviceId),
+    getDevice(record.deviceId),
     findCheckReferences(record.engineVersion),
   ]);
+  if (device?.publicKey ? signedBy !== device.id : signedBy) {
+    return c.json({ error: 'This device must sign its own records' }, 403);
+  }
   if (existing) {
     if (existing.requestSha256 !== requestSha256) {
       return c.json({ error: CONFLICT }, 409);
@@ -31,7 +35,7 @@ export const createCheckHandler: RouteHandler<
       200,
     );
   }
-  if (!deviceActive) {
+  if (device?.status !== 'active') {
     return c.json({ error: 'Device is not enrolled or not active' }, 403);
   }
   if (!refs) {

@@ -17,6 +17,11 @@ export const reasonCodes = {
     am: 'የቺፑ መረጃ ተፈርሟል፤ ነገር ግን የአውጪው ሀገር ሰርተፍኬት አልተገኘም',
     tone: 'amber',
   },
+  CHIP_SIGNATURE_UNVERIFIABLE: {
+    en: 'Chip was read, but its signature could not be checked on this device',
+    am: 'ቺፑ ተነቧል፤ ነገር ግን ፊርማውን በዚህ መሣሪያ ማረጋገጥ አልተቻለም',
+    tone: 'amber',
+  },
   CHIP_SIGNATURE_FAILED: {
     en: 'Chip data does not match its signature — possible tampering',
     am: 'የቺፑ መረጃ ከፊርማው ጋር አይዛመድም — ተቀይሮ ሊሆን ይችላል',

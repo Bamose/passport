@@ -19,7 +19,7 @@ export const enrollDeviceRoute = createRoute({
   tags: ['Demonstration'],
   summary: 'Enrol a demonstration device',
   description:
-    'Demonstration only: self-enrolment without approval. Returns 403 in production.',
+    'Demonstration only: self-enrolment without approval. Returns 403 in production. A publicKey (P-256, SPKI, base64) is kept from the first request that sends one; later checks from that device must be signed with it.',
   request: {
     body: {
       content: { 'application/json': { schema: enrollDeviceSchema } },
@@ -31,7 +31,9 @@ export const enrollDeviceRoute = createRoute({
       content: { 'application/json': { schema: deviceSchema } },
       description: 'Device and its current status',
     },
+    400: errorResponse('Invalid public key'),
     403: errorResponse('Disabled in production'),
+    409: errorResponse('Device already has a different key'),
     503: errorResponse('Database not configured'),
   },
 });

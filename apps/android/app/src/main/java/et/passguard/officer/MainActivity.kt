@@ -1,0 +1,84 @@
+package et.passguard.officer
+
+import android.content.Intent
+import android.os.Bundle
+import android.provider.Settings
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import et.passguard.officer.kiosk.Kiosk
+import et.passguard.officer.screens.App
+
+class MainActivity : ComponentActivity() {
+    private val model: OfficerModel by viewModels()
+    val kiosk by lazy { Kiosk(this, model.app.store) { model.pinSet } }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (!BuildConfig.DEBUG) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        setContent {
+            BackHandler {}
+            App(model, this)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!model.app.storageBroken.value) {
+            kiosk.onStart()
+            model.app.sync.request()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lock()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        model.closeAdmin()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            WindowCompat.getInsetsController(window, window.decorView).run {
+                systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                hide(WindowInsetsCompat.Type.systemBars())
+            }
+            lock()
+        }
+    }
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        model.touched()
+    }
+
+    fun lock() {
+        if (!model.app.storageBroken.value) {
+            kiosk.enforce()
+        }
+    }
+
+    fun leave() = leaveTo(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
+
+    fun openPhoneSettings() = leaveTo(Intent(Settings.ACTION_SETTINGS))
+
+    private fun leaveTo(intent: Intent) {
+        kiosk.release()
+        model.closeAdmin()
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+}

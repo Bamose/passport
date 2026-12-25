@@ -78,3 +78,20 @@ test('morph signals affect advisory mode but not silent mode', () => {
   assert.equal(advisory.verdict, 'review');
   assert.ok(advisory.reasonCodes.includes('MORPH_SUSPECTED'));
 });
+
+test('a signature that could not be checked keeps the chip as evidence', () => {
+  const result = evaluateCheck({
+    signature: 'unverifiable',
+    clone: 'not-checked',
+    scores: matching,
+    morphMode: 'off',
+  });
+  assert.equal(result.verdict, 'review');
+  assert.equal(result.trustAnchor, 'none');
+  assert.equal(result.lights.signature, 'amber');
+  assert.equal(result.lights.printedVsChip, 'green');
+  assert.deepEqual(
+    result.reasonCodes.filter((code) => !code.includes('MATCHES')),
+    ['CHIP_SIGNATURE_UNVERIFIABLE', 'NO_TRUSTED_REFERENCE'],
+  );
+});

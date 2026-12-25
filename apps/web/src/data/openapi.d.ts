@@ -245,7 +245,7 @@ export interface paths {
                         /** @enum {string} */
                         trustAnchor: "chip-verified" | "chip-unanchored" | "issuer-record" | "none";
                         /** @enum {string} */
-                        signature: "verified" | "signed-unanchored" | "failed" | "not-read";
+                        signature: "verified" | "signed-unanchored" | "unverifiable" | "failed" | "not-read";
                         /** @enum {string} */
                         clone: "passed" | "failed" | "not-supported" | "not-checked";
                         scores: {
@@ -529,7 +529,7 @@ export interface paths {
         put?: never;
         /**
          * Enrol a demonstration device
-         * @description Demonstration only: self-enrolment without approval. Returns 403 in production.
+         * @description Demonstration only: self-enrolment without approval. Returns 403 in production. A publicKey (P-256, SPKI, base64) is kept from the first request that sends one; later checks from that device must be signed with it.
          */
         post: {
             parameters: {
@@ -543,6 +543,7 @@ export interface paths {
                     "application/json": {
                         /** Format: uuid */
                         deviceId: string;
+                        publicKey?: string;
                     };
                 };
             };
@@ -560,11 +561,36 @@ export interface paths {
                             status: "pending" | "active" | "suspended" | "revoked";
                             /** @enum {boolean} */
                             simulated: true;
+                            signedRequests?: boolean;
+                        };
+                    };
+                };
+                /** @description Invalid public key */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
                         };
                     };
                 };
                 /** @description Disabled in production */
                 403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            error: string;
+                            issues?: unknown[];
+                        };
+                    };
+                };
+                /** @description Device already has a different key */
+                409: {
                     headers: {
                         [name: string]: unknown;
                     };

@@ -62,3 +62,15 @@ test('a missing comparison is unavailable, never a pass', () => {
   assert.equal(byKind.morph?.status, 'failed');
   assert.equal(byKind.morph?.reasonCode, 'MORPH_SUSPECTED');
 });
+
+test('an unverifiable signature is stored as read but not checked', () => {
+  const record = makeCheckRecord({
+    deviceId: randomUUID(),
+    signature: 'unverifiable',
+    decision: 'refer',
+  });
+  const row = toCheckRow(record, refs, 'f'.repeat(64));
+  assert.equal(row.chipReadStatus, 'read');
+  assert.equal(row.chipSignatureStatus, 'not_checked');
+  assert.equal(row.referenceTrust, 'unverified');
+});

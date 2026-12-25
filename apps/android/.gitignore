@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+build/
+captures/
+local.properties
+.idea/
+*.iml
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+app/src/main/assets/models/
+app/src/androidTest/assets/

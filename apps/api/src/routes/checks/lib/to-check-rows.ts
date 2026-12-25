@@ -14,6 +14,7 @@ import type { CheckReferences, ModelRefs } from '../orm/find-check-references';
 const TRUST_BY_SIGNATURE: Record<ChipSignatureStatus, TrustStatus> = {
   verified: 'verified',
   'signed-unanchored': 'unverified',
+  unverifiable: 'unverified',
   failed: 'failed',
   'not-read': 'not_checked',
 };
@@ -148,7 +149,10 @@ export function toCheckRow(
     referenceType: chipRead ? 'chip' : 'none',
     referenceTrust: TRUST_BY_SIGNATURE[record.signature],
     chipReadStatus: chipRead ? 'read' : 'unavailable',
-    chipSignatureStatus: TRUST_BY_SIGNATURE[record.signature],
+    chipSignatureStatus:
+      record.signature === 'unverifiable'
+        ? 'not_checked'
+        : TRUST_BY_SIGNATURE[record.signature],
     chipCloneStatus: CLONE_STATUS[record.clone],
     advisory: record.verdict,
     morphMode: record.morphMode,

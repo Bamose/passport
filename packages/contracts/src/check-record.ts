@@ -91,12 +91,16 @@ export const checkListResponseSchema = z.object({
   total: z.number().int().nonnegative(),
 });
 
-export const enrollDeviceSchema = z.object({ deviceId: z.uuid() });
+export const enrollDeviceSchema = z.object({
+  deviceId: z.uuid(),
+  publicKey: z.base64().max(200).optional(),
+});
 
 export const deviceSchema = z.object({
   id: z.uuid(),
   status: z.enum(['pending', 'active', 'suspended', 'revoked']),
   simulated: z.literal(true),
+  signedRequests: z.boolean().optional(),
 });
 
 export type CheckMode = z.infer<typeof checkModeSchema>;
