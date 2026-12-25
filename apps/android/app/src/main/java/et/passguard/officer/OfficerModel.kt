@@ -28,6 +28,8 @@ import kotlinx.coroutines.withContext
 
 enum class Screen { HOME, SCAN, MANUAL, CHIP, LIVE, RESULT, HISTORY, PIN, ADMIN }
 
+val CHECK_SCREENS = setOf(Screen.SCAN, Screen.MANUAL, Screen.CHIP, Screen.LIVE, Screen.RESULT)
+
 sealed interface Comparison {
     data object Running : Comparison
     data object Failed : Comparison
@@ -79,6 +81,12 @@ class OfficerModel(application: Application) : AndroidViewModel(application) {
         comparison = Comparison.Running
         saveFailed = false
         go(Screen.HOME)
+    }
+
+    fun leftArea() {
+        if (screen in CHECK_SCREENS) {
+            endCheck()
+        }
     }
 
     fun scanned(page: Bitmap?, mrz: ParsedMrz?) {

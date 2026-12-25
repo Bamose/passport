@@ -1,5 +1,6 @@
 package et.passguard.officer.kiosk
 
+import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.admin.DevicePolicyManager
@@ -7,6 +8,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.UserManager
 import et.passguard.officer.data.Store
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,6 +84,19 @@ class Kiosk(private val activity: Activity, private val store: Store, private va
 
     private fun setHome(state: Int) =
         activity.packageManager.setComponentEnabledSetting(homeAlias, state, PackageManager.DONT_KILL_APP)
+
+    fun allowLocation() {
+        if (!isOwner()) {
+            return
+        }
+        val granted = DevicePolicyManager.PERMISSION_GRANT_STATE_GRANTED
+        runCatching {
+            policy.setPermissionGrantState(admin, activity.packageName, Manifest.permission.ACCESS_FINE_LOCATION, granted)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { policy.setLocationEnabled(admin, true) }
+        }
+    }
 
     private fun clearOwnerPolicy() {
         policy.clearPackagePersistentPreferredActivities(admin, activity.packageName)

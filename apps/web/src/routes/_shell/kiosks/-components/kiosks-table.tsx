@@ -10,6 +10,7 @@ import {
 } from '@mesob/ui/components/table';
 import type { Kiosk } from '@/lib/api-types';
 import { formatDateTime, shortId } from '@/lib/format-date';
+import { areaBlocks, areaText } from '@/lib/kiosk-area';
 import { lockLabels, lockNote, lockTone, pinText } from '@/lib/kiosk-labels';
 
 type KiosksTableProps = { kiosks: Kiosk[]; onEdit: (kiosk: Kiosk) => void };
@@ -22,6 +23,7 @@ export function KiosksTable({ kiosks, onEdit }: KiosksTableProps) {
           <TableHead>Phone</TableHead>
           <TableHead>Lock</TableHead>
           <TableHead>Exit PIN</TableHead>
+          <TableHead>Area</TableHead>
           <TableHead>Last seen</TableHead>
           <TableHead />
         </TableRow>
@@ -44,7 +46,7 @@ export function KiosksTable({ kiosks, onEdit }: KiosksTableProps) {
                 <Badge size="sm" variant={lockTone(kiosk)}>
                   {lockLabels[kiosk.lockMode]}
                 </Badge>
-                <span className="text-xs text-muted-foreground">
+                <span className="whitespace-normal text-xs text-muted-foreground">
                   {lockNote(kiosk)}
                 </span>
                 {kiosk.escapeCount > 0 ? (
@@ -57,7 +59,12 @@ export function KiosksTable({ kiosks, onEdit }: KiosksTableProps) {
             <TableCell className="whitespace-normal text-muted-foreground">
               {pinText(kiosk)}
             </TableCell>
-            <TableCell className="text-muted-foreground">
+            <TableCell
+              className={`whitespace-normal ${areaBlocks(kiosk) ? 'text-destructive' : 'text-muted-foreground'}`}
+            >
+              {areaText(kiosk)}
+            </TableCell>
+            <TableCell className="whitespace-normal text-muted-foreground">
               {formatDateTime(kiosk.lastSeenAt)}
             </TableCell>
             <TableCell className="text-right">

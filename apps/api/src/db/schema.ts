@@ -1,4 +1,4 @@
-import { pgTable, pgSchema, foreignKey, unique, check, uuid, text, timestamp, jsonb, boolean, index, bigint, integer } from "drizzle-orm/pg-core"
+import { pgTable, pgSchema, foreignKey, unique, check, uuid, text, timestamp, jsonb, boolean, index, bigint, integer, doublePrecision } from "drizzle-orm/pg-core"
 import { sql } from "drizzle-orm"
 
 export const photoCheck = pgSchema("photo_check");
@@ -374,6 +374,11 @@ export const kiosksInPhotoCheck = photoCheck.table("kiosks", {
 	meta: jsonb().default({}).notNull(),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	areaLat: doublePrecision("area_lat"),
+	areaLng: doublePrecision("area_lng"),
+	areaRadiusM: integer("area_radius_m"),
+	locationState: text("location_state").default('off').notNull(),
+	distanceM: integer("distance_m"),
 }, (table) => [
 	foreignKey({
 			columns: [table.deviceId],
@@ -389,4 +394,10 @@ export const kiosksInPhotoCheck = photoCheck.table("kiosks", {
 	check("kiosks_pin_source_check", sql`pin_source = ANY (ARRAY['phone'::text, 'console'::text])`),
 	check("kiosks_meta_check", sql`jsonb_typeof(meta) = 'object'::text`),
 	check("kiosks_check", sql`((pin_version = 0) AND (num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 0)) OR ((pin_version > 0) AND (num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 4))`),
+	check("kiosks_area_lat_check", sql`(area_lat >= ('-90'::integer)::double precision) AND (area_lat <= (90)::double precision)`),
+	check("kiosks_area_lng_check", sql`(area_lng >= ('-180'::integer)::double precision) AND (area_lng <= (180)::double precision)`),
+	check("kiosks_area_radius_m_check", sql`(area_radius_m >= 50) AND (area_radius_m <= 50000)`),
+	check("kiosks_check1", sql`num_nonnulls(area_lat, area_lng, area_radius_m) = ANY (ARRAY[0, 3])`),
+	check("kiosks_location_state_check", sql`location_state = ANY (ARRAY['off'::text, 'inside'::text, 'outside'::text, 'searching'::text, 'denied'::text, 'disabled'::text, 'fake'::text])`),
+	check("kiosks_distance_m_check", sql`distance_m >= 0`),
 ]);

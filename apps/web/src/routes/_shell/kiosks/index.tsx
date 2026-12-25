@@ -20,7 +20,7 @@ function KiosksPage() {
   return (
     <>
       <PageHeader
-        description="Phones locked to the PassGuard app. Change the PIN that lets someone leave the app, or turn the lock off."
+        description="Phones locked to the PassGuard app. Set the exit PIN, the lock, and the area where each phone may work."
         title="Kiosks"
       />
       <Card>

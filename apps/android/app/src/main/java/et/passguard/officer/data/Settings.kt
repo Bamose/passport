@@ -54,6 +54,7 @@ class SettingsStore(private val store: Store) {
             store.write("apiKey", null)
             store.write(AdminPin.VERSION, null)
             store.write(KioskLink.LOCK_ENABLED, null)
+            store.write(KioskLink.AREA, null)
         }
         store.write("apiUrl", clean)
         key?.trim()?.takeIf { it.isNotEmpty() }?.let {

@@ -57,6 +57,21 @@ There is no push or polling. An online phone picks up changes when the app
 opens, a check is saved, or someone opens the PIN screen. A new PIN from the
 console also ends a wrong-PIN wait, so it is the way back in after a lost PIN.
 
+### Area lock
+
+On the Kiosks page an admin can choose a place and a distance for each phone.
+Outside it, checks are locked and a running check is ended. The kiosk lock and
+the admin PIN keep working.
+
+- Checks are also locked while location is off, not allowed, faked, or not
+  found for 5 minutes.
+- The rule is kept on the phone, so it works offline and after a restart.
+- With the full lock, the app allows and turns on location by itself. With the
+  basic lock, someone must allow exact location once.
+- The server gets the state and the distance, never the phone's coordinates.
+- Phones are less exact inside buildings. Use 200 metres or more and try it at
+  the real desk first.
+
 ## Tests on a phone or emulator
 
 `FaceEngineTest` compares the phone's scores with the server engine. Create

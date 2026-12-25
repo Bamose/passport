@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { dbAdmin } from '@/db';
 import { kiosksInPhotoCheck } from '@/db/schema';
 import type { KioskReport } from '../kiosks.schema';
+import { toArea } from '../lib/to-area';
 
 export const reportKiosk = async (deviceId: string, report: KioskReport) =>
   await dbAdmin(async (db) => {
@@ -21,6 +22,7 @@ export const reportKiosk = async (deviceId: string, report: KioskReport) =>
     const isNew = pinVersion !== report.appliedPinVersion;
     return {
       lockEnabled: kiosk.lockEnabled,
+      area: toArea(kiosk),
       pin:
         isNew && pinSalt && pinHash && pinIterations
           ? {

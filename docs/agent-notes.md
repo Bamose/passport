@@ -300,6 +300,15 @@ InsightFace / AdaFace / LVFace weights are non-commercial: benchmark only.
   for every table.
 - `stopLockTask` finishes late. Reading the lock state right after it counted
   false escapes, so `wasPinned` is only kept while the lock is wanted.
+- Area lock: `kiosk/Area.kt` decides, `AreaGuard.kt` listens. A position
+  counts as inside when it could be inside given its accuracy. Positions worse
+  than 200 m (or the radius, if larger) or older than 5 minutes are ignored.
+- Android location updates come at most every 15 seconds, so allow that long
+  in tests. Emulator: `adb emu geo fix <lng> <lat>`; fake locations need
+  `appops set --uid 2000 android:mock_location allow` and
+  `cmd location providers add-test-provider gps`.
+- It is a rule for honest use, not proof of place: a rooted phone can hide a
+  fake location.
 - PGlite handles one connection: run the e2e files one at a time against it.
 
 ### Emulator

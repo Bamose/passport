@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import et.passguard.officer.CHECK_SCREENS
 import et.passguard.officer.MainActivity
 import et.passguard.officer.OfficerModel
 import et.passguard.officer.R
@@ -21,6 +22,7 @@ import androidx.compose.ui.graphics.luminance
 fun App(model: OfficerModel, activity: MainActivity) {
     val broken by model.app.storageBroken.collectAsState()
     val settings by model.app.settings.current.collectAsState()
+    val area by model.app.areaGuard.current.collectAsState()
     OfficerTheme(settings.appearance, settings.language) {
         val lightBars = palette.background.luminance() > 0.5f
         val view = LocalView.current
@@ -33,6 +35,7 @@ fun App(model: OfficerModel, activity: MainActivity) {
         when {
             broken -> BrokenScreen()
             !model.pinSet -> SetupScreen(model, activity)
+            area.blocked && (model.screen == Screen.HOME || model.screen in CHECK_SCREENS) -> AreaScreen(model, area)
             else -> when (model.screen) {
                 Screen.HOME -> HomeScreen(model, activity)
                 Screen.SCAN -> ScanScreen(model, activity)

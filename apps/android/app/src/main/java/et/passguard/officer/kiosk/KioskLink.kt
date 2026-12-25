@@ -8,16 +8,26 @@ import org.json.JSONObject
 
 class KioskLink(private val store: Store, private val pin: AdminPin) {
     private val enabled = MutableStateFlow(true)
+    private val place = MutableStateFlow<Area?>(null)
     private var status: KioskState? = null
+    private var location = AreaState(AreaStatus.OFF)
+    val area: StateFlow<Area?> = place
     val lockEnabled: StateFlow<Boolean> = enabled
 
     fun load() {
         enabled.value = store.read(LOCK_ENABLED) != "false"
+        place.value = readArea(store.read(AREA)?.let(::JSONObject))
     }
 
     fun seen(state: KioskState): Boolean {
         val changed = status != state
         status = state
+        return changed
+    }
+
+    fun located(state: AreaState): Boolean {
+        val changed = location.status != state.status
+        location = state
         return changed
     }
 
@@ -28,6 +38,8 @@ class KioskLink(private val store: Store, private val pin: AdminPin) {
             .put("escapeCount", state.escapes)
             .put("appliedPinVersion", pin.version)
             .put("pinSource", if (pin.fromConsole) "console" else "phone")
+            .put("locationState", location.status.name.lowercase())
+            .put("distanceM", location.distanceM ?: JSONObject.NULL)
             .put("appVersion", BuildConfig.VERSION_NAME)
             .toString()
     }
@@ -40,10 +52,16 @@ class KioskLink(private val store: Store, private val pin: AdminPin) {
             store.write(LOCK_ENABLED, value.toString())
             enabled.value = value
         }
+        if (orders.has("area")) {
+            val value = readArea(orders.optJSONObject("area"))
+            store.write(AREA, value?.let { orders.getJSONObject("area").toString() })
+            place.value = value
+        }
         return order != null
     }
 
     companion object {
         const val LOCK_ENABLED = "lockEnabled"
+        const val AREA = "area"
     }
 }

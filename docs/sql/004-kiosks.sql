@@ -20,3 +20,14 @@ CREATE TABLE IF NOT EXISTS photo_check.kiosks (
   CHECK ((pin_version = 0 AND num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 0)
     OR (pin_version > 0 AND num_nonnulls(pin_salt, pin_hash, pin_iterations, pin_set_at) = 4))
 );
+
+ALTER TABLE photo_check.kiosks
+  ADD COLUMN IF NOT EXISTS area_lat double precision CHECK (area_lat BETWEEN -90 AND 90),
+  ADD COLUMN IF NOT EXISTS area_lng double precision CHECK (area_lng BETWEEN -180 AND 180),
+  ADD COLUMN IF NOT EXISTS area_radius_m integer
+    CHECK (area_radius_m BETWEEN 50 AND 50000)
+    CHECK (num_nonnulls(area_lat, area_lng, area_radius_m) IN (0, 3)),
+  ADD COLUMN IF NOT EXISTS location_state text NOT NULL DEFAULT 'off'
+    CHECK (location_state IN ('off', 'inside', 'outside', 'searching',
+      'denied', 'disabled', 'fake')),
+  ADD COLUMN IF NOT EXISTS distance_m integer CHECK (distance_m >= 0);

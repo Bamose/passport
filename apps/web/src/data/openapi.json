@@ -186,6 +186,25 @@
             "type": "string",
             "nullable": true
           },
+          "area": {
+            "$ref": "#/components/schemas/KioskArea"
+          },
+          "locationState": {
+            "type": "string",
+            "enum": [
+              "off",
+              "inside",
+              "outside",
+              "searching",
+              "denied",
+              "disabled",
+              "fake"
+            ]
+          },
+          "distanceM": {
+            "type": "integer",
+            "nullable": true
+          },
           "appVersion": {
             "type": "string"
           },
@@ -204,8 +223,37 @@
           "pinSource",
           "pinPending",
           "pinSetAt",
+          "area",
+          "locationState",
+          "distanceM",
           "appVersion",
           "lastSeenAt"
+        ]
+      },
+      "KioskArea": {
+        "type": "object",
+        "nullable": true,
+        "properties": {
+          "lat": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "lng": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "radiusM": {
+            "type": "integer",
+            "minimum": 50,
+            "maximum": 50000
+          }
+        },
+        "required": [
+          "lat",
+          "lng",
+          "radiusM"
         ]
       },
       "KioskOrders": {
@@ -213,6 +261,9 @@
         "properties": {
           "lockEnabled": {
             "type": "boolean"
+          },
+          "area": {
+            "$ref": "#/components/schemas/KioskArea"
           },
           "pin": {
             "type": "object",
@@ -241,6 +292,7 @@
         },
         "required": [
           "lockEnabled",
+          "area",
           "pin"
         ]
       },
@@ -275,6 +327,26 @@
               "console"
             ]
           },
+          "locationState": {
+            "type": "string",
+            "enum": [
+              "off",
+              "inside",
+              "outside",
+              "searching",
+              "denied",
+              "disabled",
+              "fake"
+            ],
+            "default": "off"
+          },
+          "distanceM": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 21000000,
+            "default": null
+          },
           "appVersion": {
             "type": "string",
             "minLength": 1,
@@ -295,6 +367,9 @@
         "properties": {
           "lockEnabled": {
             "type": "boolean"
+          },
+          "area": {
+            "$ref": "#/components/schemas/KioskArea"
           },
           "pin": {
             "type": "string",
@@ -2420,8 +2495,8 @@
         "tags": [
           "Kiosks"
         ],
-        "summary": "Turn the lock on or off, or set a new exit PIN",
-        "description": "The id is the device id. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.",
+        "summary": "Set the lock, the exit PIN or the allowed area",
+        "description": "The id is the device id. Send area null to remove it. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.",
         "parameters": [
           {
             "schema": {

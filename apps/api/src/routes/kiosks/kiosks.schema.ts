@@ -4,6 +4,22 @@ import { isSimplePin } from './lib/kiosk-pin';
 
 const lockModeSchema = z.enum(['locked', 'pinned', 'off']);
 const pinSourceSchema = z.enum(['phone', 'console']);
+const locationStateSchema = z.enum([
+  'off',
+  'inside',
+  'outside',
+  'searching',
+  'denied',
+  'disabled',
+  'fake',
+]);
+const areaSchema = z
+  .object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+    radiusM: z.number().int().min(50).max(50_000),
+  })
+  .openapi('KioskArea');
 const countSchema = z.number().int().min(0).max(1_000_000);
 
 export const kioskReportSchema = z
@@ -13,6 +29,8 @@ export const kioskReportSchema = z
     escapeCount: countSchema,
     appliedPinVersion: countSchema,
     pinSource: pinSourceSchema,
+    locationState: locationStateSchema.default('off'),
+    distanceM: z.number().int().min(0).max(21_000_000).nullable().default(null),
     appVersion: z.string().trim().min(1).max(40),
   })
   .openapi('KioskReport');
@@ -20,6 +38,7 @@ export const kioskReportSchema = z
 export const kioskOrdersSchema = z
   .object({
     lockEnabled: z.boolean(),
+    area: areaSchema.nullable(),
     pin: z
       .object({
         version: z.number().int(),
@@ -43,6 +62,9 @@ export const kioskSchema = z
     pinSource: pinSourceSchema,
     pinPending: z.boolean(),
     pinSetAt: z.string().nullable(),
+    area: areaSchema.nullable(),
+    locationState: locationStateSchema,
+    distanceM: z.number().int().nullable(),
     appVersion: z.string(),
     lastSeenAt: z.string(),
   })
@@ -55,6 +77,7 @@ export const kioskListSchema = z
 export const updateKioskSchema = z
   .object({
     lockEnabled: z.boolean().optional(),
+    area: areaSchema.nullable().optional(),
     pin: z
       .string()
       .regex(/^\d{6}$/, 'The PIN must be 6 digits')
@@ -66,4 +89,7 @@ export const updateKioskSchema = z
   })
   .openapi('UpdateKiosk');
 
+export type KioskArea = z.infer<typeof areaSchema>;
+export type LocationState = z.infer<typeof locationStateSchema>;
+export type UpdateKiosk = z.infer<typeof updateKioskSchema>;
 export type KioskReport = z.infer<typeof kioskReportSchema>;

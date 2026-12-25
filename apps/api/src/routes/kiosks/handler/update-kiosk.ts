@@ -11,7 +11,7 @@ export const updateKioskHandler: RouteHandler<
   AppContext
 > = async (c) => {
   const { id } = c.req.valid('param');
-  const { lockEnabled, pin } = c.req.valid('json');
+  const { pin, ...changes } = c.req.valid('json');
   const [kiosk] = await listKiosks(id);
   if (!kiosk) {
     return c.json({ error: 'Kiosk not found' }, 404);
@@ -19,7 +19,7 @@ export const updateKioskHandler: RouteHandler<
   if (kiosk.deviceStatus === 'revoked') {
     return c.json({ error: 'Revoked devices cannot be changed' }, 409);
   }
-  await updateKiosk(id, lockEnabled, pin ? await hashPin(pin) : undefined);
+  await updateKiosk(id, changes, pin ? await hashPin(pin) : undefined);
   const [updated] = await listKiosks(id);
   if (!updated) {
     throw new Error('Updated kiosk not found');

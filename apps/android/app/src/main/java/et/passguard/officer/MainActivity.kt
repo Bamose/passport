@@ -15,9 +15,11 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import et.passguard.officer.kiosk.AreaStatus
 import et.passguard.officer.kiosk.Kiosk
 import et.passguard.officer.screens.App
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -50,6 +52,7 @@ class MainActivity : ComponentActivity() {
                 launch {
                     kiosk.current.collect { if (link.seen(it)) model.app.sync.request() }
                 }
+                launch { followArea() }
                 var before = link.lockEnabled.value
                 link.lockEnabled.collect { enabled ->
                     if (!enabled) {
@@ -61,6 +64,23 @@ class MainActivity : ComponentActivity() {
                     before = enabled
                 }
             }
+        }
+    }
+
+    private suspend fun followArea(): Nothing = coroutineScope {
+        val app = model.app
+        launch {
+            app.kioskLink.area.collect { area ->
+                if (area != null) {
+                    kiosk.allowLocation()
+                    app.areaGuard.recheck()
+                }
+            }
+        }
+        launch { app.areaGuard.watch() }
+        app.areaGuard.current.collect { state ->
+            if (app.kioskLink.located(state)) app.sync.request()
+            if (state.status == AreaStatus.OUTSIDE) model.leftArea()
         }
     }
 

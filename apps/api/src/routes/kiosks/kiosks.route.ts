@@ -32,9 +32,9 @@ export const updateKioskRoute = createRoute({
   method: 'patch',
   path: '/{id}',
   tags: ['Kiosks'],
-  summary: 'Turn the lock on or off, or set a new exit PIN',
+  summary: 'Set the lock, the exit PIN or the allowed area',
   description:
-    'The id is the device id. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.',
+    'The id is the device id. Send area null to remove it. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.',
   request: {
     params: idParamSchema,
     body: {

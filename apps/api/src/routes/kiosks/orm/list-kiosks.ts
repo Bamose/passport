@@ -3,6 +3,8 @@ import { desc, eq } from 'drizzle-orm';
 import { dbAdmin } from '@/db';
 import { devicesInPhotoCheck, kiosksInPhotoCheck } from '@/db/schema';
 import { metaValue } from '@/routes/shared/meta-value';
+import type { LocationState } from '../kiosks.schema';
+import { toArea } from '../lib/to-area';
 
 export const listKiosks = async (deviceId?: string) =>
   await dbAdmin(async (db) => {
@@ -31,6 +33,9 @@ export const listKiosks = async (deviceId?: string) =>
       pinPending:
         kiosk.pinVersion > 0 && kiosk.pinVersion !== kiosk.appliedPinVersion,
       pinSetAt: kiosk.pinSetAt,
+      area: toArea(kiosk),
+      locationState: kiosk.locationState as LocationState,
+      distanceM: kiosk.distanceM,
       appVersion: kiosk.appVersion,
       lastSeenAt: kiosk.lastSeenAt,
     }));

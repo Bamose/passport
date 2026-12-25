@@ -63,7 +63,11 @@ test('only a signed phone can report and receive settings', async () => {
   assert.equal((await change({ lockEnabled: false })).status, 404);
   assert.equal((await withKey('kiosks/report', 'POST', state)).status, 403);
   const first = await report();
-  assert.deepEqual(await first.json(), { lockEnabled: true, pin: null });
+  assert.deepEqual(await first.json(), {
+    lockEnabled: true,
+    area: null,
+    pin: null,
+  });
 });
 
 test('the console sets the PIN and the phone picks it up once', async () => {
@@ -85,6 +89,20 @@ test('the console sets the PIN and the phone picks it up once', async () => {
   );
   assert.equal(mine.pinPending, false);
   assert.equal(mine.pinSource, 'console');
+});
+
+test('the area reaches the phone and its state reaches the console', async () => {
+  const area = { lat: 8.9779, lng: 38.7993, radiusM: 300 };
+  assert.equal((await change({ area: { ...area, lat: 91 } })).status, 400);
+  assert.equal((await change({ area: { ...area, radiusM: 5 } })).status, 400);
+  assert.equal((await change({ area })).status, 200);
+  const outside = { locationState: 'outside', distanceM: 1200 };
+  assert.deepEqual((await (await report(outside)).json()).area, area);
+  const kept = await (await change({ lockEnabled: true })).json();
+  assert.deepEqual(kept.area, area);
+  assert.equal(kept.locationState, 'outside');
+  assert.equal(kept.distanceM, 1200);
+  assert.equal((await (await change({ area: null })).json()).area, null);
 });
 
 test('the lock can be turned off, and a revoked phone gets nothing', async () => {

@@ -867,8 +867,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Turn the lock on or off, or set a new exit PIN
-         * @description The id is the device id. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.
+         * Set the lock, the exit PIN or the allowed area
+         * @description The id is the device id. Send area null to remove it. The phone applies the change the next time it reports. Only a salted slow hash of the PIN is stored, and it is never returned here.
          */
         patch: {
             parameters: {
@@ -1802,11 +1802,21 @@ export interface components {
             pinSource: "phone" | "console";
             pinPending: boolean;
             pinSetAt: string | null;
+            area: components["schemas"]["KioskArea"];
+            /** @enum {string} */
+            locationState: "off" | "inside" | "outside" | "searching" | "denied" | "disabled" | "fake";
+            distanceM: number | null;
             appVersion: string;
             lastSeenAt: string;
         };
+        KioskArea: {
+            lat: number;
+            lng: number;
+            radiusM: number;
+        } | null;
         KioskOrders: {
             lockEnabled: boolean;
+            area: components["schemas"]["KioskArea"];
             pin: {
                 version: number;
                 salt: string;
@@ -1822,10 +1832,18 @@ export interface components {
             appliedPinVersion: number;
             /** @enum {string} */
             pinSource: "phone" | "console";
+            /**
+             * @default off
+             * @enum {string}
+             */
+            locationState: "off" | "inside" | "outside" | "searching" | "denied" | "disabled" | "fake";
+            /** @default null */
+            distanceM: number | null;
             appVersion: string;
         };
         UpdateKiosk: {
             lockEnabled?: boolean;
+            area?: components["schemas"]["KioskArea"];
             pin?: string;
         };
         UserList: {
